@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "archive",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/archive-4.5.2",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/archive-4.6.0",
       "packageUri": "lib/",
       "languageVersion": "3.0"
     },
@@ -51,7 +51,7 @@
     },
     {
       "name": "code_assets",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/code_assets-1.2.1",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/code_assets-2.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
@@ -141,7 +141,7 @@
     },
     {
       "name": "hooks",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/hooks-2.0.2",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/hooks-2.2.0",
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
@@ -171,7 +171,7 @@
     },
     {
       "name": "jni",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/jni-1.1.1",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/jni-1.1.2",
       "packageUri": "lib/",
       "languageVersion": "3.3"
     },
@@ -243,7 +243,7 @@
     },
     {
       "name": "meta",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.18.3",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.19.0",
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
@@ -255,7 +255,7 @@
     },
     {
       "name": "objective_c",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/objective_c-9.5.0",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/objective_c-9.6.3",
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
@@ -321,7 +321,7 @@
     },
     {
       "name": "posix",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/posix-6.5.3",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/posix-6.5.4",
       "packageUri": "lib/",
       "languageVersion": "3.0"
     },
@@ -339,7 +339,7 @@
     },
     {
       "name": "record_use",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/record_use-0.6.0",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/record_use-1.1.1",
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
@@ -411,7 +411,7 @@
     },
     {
       "name": "vector_math",
-      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/vector_math-2.4.0",
+      "rootUri": "file:///C:/Users/Andr%C3%A9%20Maleitas/AppData/Local/Pub/Cache/hosted/pub.dev/vector_math-2.4.4",
       "packageUri": "lib/",
       "languageVersion": "3.10"
     },
