@@ -87,7 +87,12 @@ class ShoppingList {
             if (fields.length === 0) return { message: 'Nothing to update' };
 
             values.push(itemId);
-            await pool.query(`UPDATE ComprasItems SET ${fields.join(', ')} WHERE id_item = ?`, values);
+            const [result] = await pool.query(
+                `UPDATE ComprasItems SET ${fields.join(', ')} WHERE id_item = ?`,
+                values
+            );
+
+            if (result.affectedRows === 0) return null;
 
             return { message: 'Item updated successfully' };
         } catch (err) {
@@ -97,7 +102,13 @@ class ShoppingList {
 
     static async deleteItem(itemId) {
         try {
-            await pool.query('DELETE FROM ComprasItems WHERE id_item = ?', [itemId]);
+            const [result] = await pool.query(
+                'DELETE FROM ComprasItems WHERE id_item = ?',
+                [itemId]
+            );
+
+            if (result.affectedRows === 0) return null;
+
             return { message: 'Item deleted' };
         } catch (err) {
             throw new Error('Failed to delete item: ' + err.message);
