@@ -136,7 +136,6 @@ SELECT
     r.rec_id_receita,
     r.rec_id_autor,
     u.uti_username,
-    u.uti_nome,
     r.rec_titulo,
     r.rec_descricao,
     r.rec_tempo_preparacao,
@@ -146,8 +145,7 @@ SELECT
     r.rec_foto,
     r.rec_data_criacao
 FROM Receitas r
-INNER JOIN Utilizador u ON r.rec_id_autor = u.uti_id_utilizador
-WHERE r.rec_visibilidade = 'Publico';
+INNER JOIN Utilizador u ON r.rec_id_autor = u.uti_id_utilizador;
 
 -- Receitas criadas nos últimos 7 dias
 CREATE OR REPLACE VIEW vw_receitas_ultima_semana AS

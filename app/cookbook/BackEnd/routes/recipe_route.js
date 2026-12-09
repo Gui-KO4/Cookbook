@@ -24,6 +24,19 @@ router.get('/public', async (req, res) => {
     }
 });
 
+// Get all public recipes with author username
+router.get('/public/with-username', async (req, res) => {
+    try {
+        const recipes = await Recipe.getAllPublicWithUsername();
+        if (recipes.length === 0) {
+            return res.status(404).json({ msg: 'No public recipes found' });
+        }
+        res.json(recipes);
+    } catch (err) {
+        res.status(500).json({ msg: 'Failed to get public recipes with username', error: err.message });
+    }
+});
+
 // Check if userId is provided
 router.get('/user', (req, res) => {
     res.status(400).json({ msg: 'User ID is required' });

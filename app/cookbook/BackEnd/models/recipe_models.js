@@ -26,6 +26,12 @@ class Recipe {
         return recipes[0] || null;
     }
 
+    static async getAllPublicWithUsername(){
+        const [recipes] = await pool.query("SELECT * FROM vw_receitas_com_autor WHERE r.rec_visibilidade = 'Public'");
+        return recipes;
+
+    }
+
     static async create({
         rec_id_autor,
         rec_titulo,
