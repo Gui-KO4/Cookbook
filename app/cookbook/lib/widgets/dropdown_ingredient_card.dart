@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../Models/ingredients_models.dart';
+import '../Models/ingredients_model.dart';
 
 class DropdownIngredientCard extends StatefulWidget {
   final Ingrediente ingredient;

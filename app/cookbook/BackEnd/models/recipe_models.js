@@ -1,25 +1,85 @@
 const pool = require('../config/db');
- 
+
 class Recipe {
     static async getAll() {
-        try{
-            const [recipes] = await pool.query('Select * from Receitas');
-            return recipes;
-        }catch(err){
-            throw new Error('Failed to get recipes');
-        }
+        const [recipes] = await pool.query('SELECT * FROM Receitas');
+        return recipes;
     }
-    
 
-    static async getById(recipeId){
-        try{
-            const [recipes] = await pool.query('select * from Receitas where id_receita = ?', [recipeId]);
-            return recipes;
-        } catch(err){
-            throw new Error('Failed to get recipe by ID');
+    static async getAllPublic() {
+        const [recipes] = await pool.query("SELECT * FROM Receitas WHERE rec_visibilidade = 'Publico'");
+        return recipes;
+    }
+
+    static async getAllByUser(userId) {
+        const [recipes] = await pool.query('SELECT * FROM Receitas WHERE rec_id_autor = ?', [userId]);
+        return recipes;
+    }
+
+    static async getNewRecipesCount() {
+        const [result] = await pool.query('SELECT COUNT(*) AS AmountOfNewRecipes FROM vw_receitas_ultima_semana');
+        return result[0].AmountOfNewRecipes;
+    }
+
+    static async getById(recipeId) {
+        const [recipes] = await pool.query('SELECT * FROM Receitas WHERE rec_id_receita = ?', [recipeId]);
+        return recipes[0] || null;
+    }
+
+    static async create({
+        rec_id_autor,
+        rec_titulo,
+        rec_descricao = null,
+        rec_tempo_preparacao,
+        rec_tempo_forno = 0,
+        rec_dificuldade = 'Medio',
+        rec_visibilidade = 'Publico',
+        rec_foto = null
+    }) {
+        const [result] = await pool.query(
+            `INSERT INTO Receitas 
+            (rec_id_autor, rec_titulo, rec_descricao, rec_tempo_preparacao, rec_tempo_forno, rec_dificuldade, rec_visibilidade, rec_foto) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [rec_id_autor, rec_titulo, rec_descricao, rec_tempo_preparacao, rec_tempo_forno, rec_dificuldade, rec_visibilidade, rec_foto]
+        );
+        return result.insertId;
+    }
+
+    static async update(recipeId, data) {
+        const allowedFields = [
+            'rec_titulo',
+            'rec_descricao',
+            'rec_tempo_preparacao',
+            'rec_tempo_forno',
+            'rec_dificuldade',
+            'rec_visibilidade',
+            'rec_foto'
+        ];
+
+        const fields = [];
+        const values = [];
+
+        for (const key of allowedFields) {
+            if (data[key] !== undefined) {
+                fields.push(`${key} = ?`);
+                values.push(data[key]);
+            }
         }
+
+        if (fields.length === 0) return null;
+
+        values.push(recipeId);
+        const [result] = await pool.query(
+            `UPDATE Receitas SET ${fields.join(', ')} WHERE rec_id_receita = ?`,
+            values
+        );
+        return result.affectedRows > 0;
+    }
+
+    static async delete(recipeId) {
+        const [result] = await pool.query('DELETE FROM Receitas WHERE rec_id_receita = ?', [recipeId]);
+        return result.affectedRows > 0;
     }
 }
- 
+
 module.exports = Recipe;
- 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '/Models/receita.dart';
+import '/Models/recipes_model.dart';
 import '/widgets/recipe.dart';
-import '/controllers/receitas.dart';
+import '/controllers/recipes_controller.dart';
 
 class FeedScreen extends StatefulWidget {
   const FeedScreen({super.key});
@@ -100,7 +100,12 @@ class _FeedScreenState extends State<FeedScreen> {
               final receitas = snapshot.data!;
 
               return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: EdgeInsets.fromLTRB(
+                  16.0,
+                  0,
+                  16.0,
+                  10.0 + MediaQuery.paddingOf(context).bottom,
+                ),
                 itemCount: receitas.length,
                 itemBuilder: (context, index) {
                   final receita = receitas[index];

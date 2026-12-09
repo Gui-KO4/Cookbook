@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '/Models/ingredients_models.dart';
+import '../Models/ingredients_model.dart';
 
 const types = ["arroz", "feijao", "mambo", "cena", "cooisa"];
 

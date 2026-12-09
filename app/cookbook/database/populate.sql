@@ -1,11 +1,12 @@
--- Populate 
+-- Populate
+USE CookBook;
 
 -- Utilizador
-INSERT INTO Utilizador (nome, username, email, password_hash) VALUES
-('Admin', 'admin', 'admin@gmail.com', '1234')
+INSERT INTO Utilizador (uti_username, uti_email, uti_password_hash, uti_admin_check) VALUES
+('admin', 'admin@gmail.com', '1234', TRUE);
 
 -- Categorias
-INSERT INTO Categoria (id_categoria, nome) VALUES
+INSERT INTO Categoria (cat_id_categoria, cat_nome) VALUES
 (1, 'Carne de Vaca'),
 (2, 'Frango'),
 (3, 'Sobremesa'),
@@ -20,7 +21,7 @@ INSERT INTO Categoria (id_categoria, nome) VALUES
 (12, 'Pequeno-almoço');
 
 -- Ingredientes
-INSERT INTO Ingrediente (id_ingrediente, nome) VALUES
+INSERT INTO Ingrediente (ing_id_ingrediente, ing_nome) VALUES
 (1, 'Esparguete'),
 (2, 'Peito de Frango'),
 (3, 'Natas'),
@@ -38,22 +39,22 @@ INSERT INTO Ingrediente (id_ingrediente, nome) VALUES
 (15, 'Chocolate Negro'),
 (16, 'Farinha de Trigo');
 
--- Receitas 
-INSERT INTO Receitas (id_receita, id_autor, titulo, descricao, tempo_preparacao, tempo_forno, dificuldade, visibilidade, foto) VALUES
+-- Receitas
+INSERT INTO Receitas (rec_id_receita, rec_id_autor, rec_titulo, rec_descricao, rec_tempo_preparacao, rec_tempo_forno, rec_dificuldade, rec_visibilidade, rec_foto) VALUES
 (1, 1, 'Massa Cremosa de Frango e Parmesão', 'Esparguete envolvido num molho cremoso de natas, alho e queijo parmesão com pedaços de frango dourado.', 25, 0, 'Facil', 'Publico', 'https://exemplo.com/fotos/massa_frango.jpg'),
 (2, 1, 'Bife da Vazia com Batatas Assadas', 'Bife suculento grelhado com manteiga de alho e alecrim, acompanhado de batatas rústicas no forno.', 15, 35, 'Medio', 'Publico', 'https://exemplo.com/fotos/bife_batatas.jpg'),
 (3, 1, 'Petit Gâteau de Chocolate', 'Bolo pequeno de chocolate com interior cremoso, ideal para finalizar a refeição.', 15, 10, 'Dificil', 'Publico', 'https://exemplo.com/fotos/petit_gateau.jpg');
 
 -- Associação Receita
-INSERT INTO Receita_Categoria (id_receita, id_categoria) VALUES
-(1, 2), -- Massa Cremosa 
-(1, 6), -- Massa Cremosa 
-(2, 1), -- Bife da Vazia 
-(2, 8), -- Bife da Vazia 
-(3, 3); -- Petit Gâteau 
+INSERT INTO Receita_Categoria (rca_id_receita, rca_id_categoria) VALUES
+(1, 2), -- Massa Cremosa
+(1, 6), -- Massa Cremosa
+(2, 1), -- Bife da Vazia
+(2, 8), -- Bife da Vazia
+(3, 3); -- Petit Gâteau
 
 -- Lista de Ingredientes por Receita
-INSERT INTO ListaIngredientes (id_receita, id_ingrediente, quantidade, unidade, nota) VALUES
+INSERT INTO ListaIngredientes (lst_id_receita, lst_id_ingrediente, lst_quantidade, lst_unidade, lst_nota) VALUES
 (1, 1, 250.00, 'g', NULL),
 (1, 2, 300.00, 'g', 'Cortado em cubos'),
 (1, 3, 200.00, 'ml', 'Natas para culinária'),
@@ -79,7 +80,7 @@ INSERT INTO ListaIngredientes (id_receita, id_ingrediente, quantidade, unidade, 
 (3, 16, 50.00, 'g', 'Peneirada');
 
 -- Passos das Receitas
-INSERT INTO Passo (id_receita, ordem, instrucoes, duracao_min) VALUES
+INSERT INTO Passo (pso_id_receita, pso_ordem, pso_instrucoes, pso_duracao_min) VALUES
 (1, 1, 'Cozer o esparguete em água a ferver temperada com sal até ficar al dente.', 10),
 (1, 2, 'Temperar os cubos de frango com sal e pimenta e dourar numa frigideira com azeite e alho picado.', 8),
 (1, 3, 'Reduzir o lume, adicionar as natas e o queijo parmesão ralado, mexendo até o molho engrossar.', 5),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../Controllers/ingredients_controller.dart';
 import '../Controllers/shopping_list_controller.dart';
-import '../Models/ingredients_models.dart';
+import '../Models/ingredients_model.dart';
 import '../Models/shopping_list_model.dart';
 import '../widgets/dropdown_ingredient_card.dart';
 import '../widgets/shoppinglistcard.dart';

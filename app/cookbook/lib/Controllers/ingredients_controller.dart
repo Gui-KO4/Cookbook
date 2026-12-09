@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import '../Models/ingredients_models.dart';
+import '../Models/ingredients_model.dart';
 
 class IngredientsController {
   static String get baseUrl {

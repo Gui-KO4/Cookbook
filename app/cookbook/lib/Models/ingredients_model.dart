@@ -15,16 +15,16 @@ class Ingrediente {
 
   factory Ingrediente.fromJson(Map<String, dynamic> json) {
     return Ingrediente(
-      (json['name'] ?? json['nome'] ?? '') as String,
+      (json['name'] ?? json['ing_nome'] ?? json['nome'] ?? '') as String,
       (json['type'] ?? 'Ingrediente') as String,
       false,
       1,
-      id: (json['id'] ?? json['id_ingrediente'] ?? 0) as int,
+      id: (json['id'] ?? json['ing_id_ingrediente'] ?? json['id_ingrediente'] ?? 0) as int,
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id_ingrediente': id,
-        'nome': name,
+        'id': id,
+        'name': name,
       };
 }
