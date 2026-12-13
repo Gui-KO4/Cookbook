@@ -20,11 +20,7 @@ class LoginForm extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'CookBook',
-      theme: ThemeData(fontFamily: 'poppins'),
-      home: Scaffold(
+    return Scaffold(
         resizeToAvoidBottomInset: false,
         //Widget la da intro
         body: SafeArea(
@@ -189,8 +185,9 @@ class LoginForm extends State<LoginPage> {
 
                                       if (response.statusCode == 200) {
                                         await AuthService.saveToken(
-                                          body['token'],
-                                        );
+                                          body['token']
+                                          );
+                                          print('token guardado: ${await AuthService.getToken()}');
                                         Navigator.pushReplacementNamed(
                                           context,
                                           '/',
@@ -264,7 +261,6 @@ class LoginForm extends State<LoginPage> {
             ),
           ),
         ),
-      ),
     );
   }
 }

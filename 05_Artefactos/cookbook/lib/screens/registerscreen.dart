@@ -66,11 +66,7 @@ class RegisterForm extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'CookBook',
-      theme: ThemeData(fontFamily: 'poppins'),
-      home: Scaffold(
+    return Scaffold(
         resizeToAvoidBottomInset: false,
         //Widget la da intro
         body: SafeArea(
@@ -325,7 +321,6 @@ class RegisterForm extends State<RegisterPage> {
             ),
           ),
         ),
-      ),
     );
   }
 }

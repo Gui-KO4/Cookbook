@@ -29,6 +29,7 @@ class MyApp extends StatelessWidget {
         '/register': (context) => const RegisterPage(),
         '/login': (context) => const LoginPage(),
         '/createRecipeIng': (context) => const CreateRecipeScreen(),
+        //'/profile': (context) => const ProfilePage(),
       },
     );
   }
