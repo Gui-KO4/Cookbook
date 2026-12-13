@@ -37,7 +37,13 @@ router.delete('/clear/:userId', async (req, res) => {
 router.patch('/:itemId', async (req, res) => {
   try {
     const { quantidade, check_comprado } = req.body;
-    res.json(await ShoppingList.updateItem(req.params.itemId, { quantidade, check_comprado }));
+    const result = await ShoppingList.updateItem(req.params.itemId, { quantidade, check_comprado });
+
+    if (!result) {
+      return res.status(404).json({ error: 'Item not found' });
+    }
+
+    res.json(result);
   } catch (err) {
     handleError(res, err);
   }
@@ -45,7 +51,13 @@ router.patch('/:itemId', async (req, res) => {
 
 router.delete('/:itemId', async (req, res) => {
   try {
-    res.json(await ShoppingList.deleteItem(req.params.itemId));
+    const result = await ShoppingList.deleteItem(req.params.itemId);
+
+    if (!result) {
+      return res.status(404).json({ error: 'Item not found' });
+    }
+
+    res.json(result);
   } catch (err) {
     handleError(res, err);
   }

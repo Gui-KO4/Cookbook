@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:cookbook/Models/recipes_model.dart';
+import '/Models/recipes_model.dart';
 import '/widgets/recipe.dart';
-import 'package:cookbook/controllers/recipes_controller.dart';
+import '/controllers/recipes_controller.dart';
+import 'package:cookbook/widgets/searchfilters.dart';
 
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key});
+  final Filtros filtros;
+  const FeedScreen({super.key, this.filtros = const Filtros()});
 
   @override
   State<FeedScreen> createState() => _FeedScreenState();
@@ -12,11 +14,13 @@ class FeedScreen extends StatefulWidget {
 
 class _FeedScreenState extends State<FeedScreen> {
   late Future<List<Receita>> _receitasFuture;
+  late Future<int> _newRecipesCountFuture;
 
   @override
   void initState() {
     super.initState();
     _receitasFuture = ReceitaService.fetchReceitas();
+    _newRecipesCountFuture = ReceitaService.fetchNewRecipesCount();
   }
 
   @override
@@ -44,7 +48,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      "Fresh artisanal recipes tailored for you",
+                      "Fresh Artisanal Recipes Tailored for you",
                       style: TextStyle(
                         fontSize: 13,
                         color: Color(0xFF5C6B64),
@@ -55,18 +59,40 @@ class _FeedScreenState extends State<FeedScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              ElevatedButton.icon(
-                onPressed: () {},
-                label: const Text("24 New"),
-                icon: const Icon(Icons.auto_awesome, size: 16),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFBAEED9),
-                  foregroundColor: const Color(0xFF0F382C),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
+              FutureBuilder<int>(
+                future: _newRecipesCountFuture,
+                builder: (context, snapshot) {
+                  final count = snapshot.data ?? 0;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFBAEED9),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: Color(0xFF0F382C),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '$count Novas',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F382C),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -99,11 +125,40 @@ class _FeedScreenState extends State<FeedScreen> {
 
               final receitas = snapshot.data!;
 
+              final f = widget.filtros;
+
+              final filtradas = receitas.where((r) {
+                final tempoTotal = r.tempoPreparacao + r.tempoForno;
+
+                final combinaTitulo =
+                    r.titulo.toLowerCase().contains(f.pesquisa.toLowerCase());
+                final combinaDificuldade =
+                    f.dificuldade == null || r.dificuldade == f.dificuldade;
+                final combinaTempo =
+                    f.tempoMax == null || tempoTotal <= f.tempoMax!;
+
+                return combinaTitulo && combinaDificuldade && combinaTempo;
+              }).toList();
+
+              if (filtradas.isEmpty) {
+                return const Center(
+                  child: Text(
+                    'Nenhuma receita encontrada.',
+                    style: TextStyle(color: Color(0xFF5C6B64)),
+                  ),
+                );
+              }
+
               return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                itemCount: receitas.length,
+                padding: EdgeInsets.fromLTRB(
+                  16.0,
+                  0,
+                  16.0,
+                  10.0 + MediaQuery.paddingOf(context).bottom,
+                ),
+                itemCount: filtradas.length,
                 itemBuilder: (context, index) {
-                  final receita = receitas[index];
+                  final receita = filtradas[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16.0),
                     child: RecipeCard(
@@ -113,6 +168,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       imgurl: receita.foto,
                       time: receita.tempoPreparacao,
                       dificuldade: receita.dificuldade,
+                      autorUsername: receita.autorUsername,
                     ),
                   );
                 },

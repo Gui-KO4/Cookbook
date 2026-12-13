@@ -1,4 +1,4 @@
-import 'package:cookbook/Models/ingredients_models.dart';
+import 'ingredients_model.dart';
 
 class Receita {
   final int id;

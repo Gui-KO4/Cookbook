@@ -4,7 +4,6 @@ const User = require('../models/user_model');
 const jwt = require('jsonwebtoken');
 const auth = require('../middleware/auth');
 
-// Register a new user
 router.post('/register', async (req, res) => {
     try {
         const { username, email, password, foto, bio } = req.body;
@@ -29,7 +28,6 @@ router.post('/register', async (req, res) => {
     }
 });
 
-// Login a user
 router.post('/login', async (req, res) => {
     try {
         const { username, password } = req.body;
@@ -59,6 +57,7 @@ router.post('/login', async (req, res) => {
         res.status(500).json({ msg: 'Login falhou', error: err.message });
     }
 });
+
 router.get('/me', auth, async (req, res) => {
     try {
         const profile = await User.findProfile(req.user.userId);
@@ -72,7 +71,7 @@ router.get('/me', auth, async (req, res) => {
     }
 });
 
-router.put('/me', auth, async (req, res) => {
+router.patch('/me', auth, async (req, res) => {
     try {
         const { bio } = req.body;
         if (typeof bio !== 'string') {
@@ -90,15 +89,7 @@ router.put('/me', auth, async (req, res) => {
         res.status(500).json({ msg: 'Erro no servidor' });
     }
 });
-router.get('/me/favorites', auth, async (req, res) => {
-    try {
-        const favoritas = await User.findFavorites(req.user.userId);
-        res.json(favoritas);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ msg: 'Erro no servidor' });
-    }
-})
+
 router.get('/:id', async (req, res) => {
     const id = req.params.id;
     if (isNaN(id)) {
@@ -116,32 +107,5 @@ router.get('/:id', async (req, res) => {
         res.status(500).json({ msg: 'Erro no servidor' });
     }
 });
-router.get('/:id/recipes', async (req, res) => {
-    const id = req.params.id;
-    if (isNaN(id)) {
-        return res.status(400).json({ msg: 'ID inválido' });
-    }
 
-    try {
-        const recipes = await User.findPublicRecipes(id);
-        res.json(recipes);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ msg: 'Erro no servidor' });
-    }
-});
-router.get('/:id/recipes', async (req, res) => {
-    const id = req.params.id;
-    if (isNaN(id)) {
-        return res.status(400).json({ msg: 'ID inválido' });
-    }
-
-    try {
-        const recipes = await User.findPublicRecipes(id);
-        res.json(recipes);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ msg: 'Erro no servidor' });
-    }
-});
 module.exports = router;

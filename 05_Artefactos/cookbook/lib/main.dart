@@ -10,7 +10,9 @@ import 'package:cookbook/screens/createrecipe.dart';
 import 'package:cookbook/screens/mycookbookscreen.dart';
 import 'package:cookbook/widgets/navbar.dart';
 import 'package:cookbook/auth.dart';
-import 'package:cookbook/screens/profilepage.dart';
+import 'package:cookbook/screens/profilepagescreen.dart';
+import 'package:cookbook/widgets/searchpanel.dart';
+import 'package:cookbook/widgets/searchfilters.dart';
 
 void main() => runApp(const MyApp());
 
@@ -44,17 +46,29 @@ class PaginaPrincipal extends StatefulWidget {
 
 class _PaginaPrincipalState extends State<PaginaPrincipal> {
   int indiceAtual = 0;
+  final scaffoldKey = GlobalKey<ScaffoldState>();
+  Filtros filtros = const Filtros();
 
-  final paginas = const [
-    FeedScreen(),
-    MyCookbookScreen(),
-    ShoppingListScreen(),
-    MapScreen(),
-  ];
-
+  List<Widget> get paginas => [
+        FeedScreen(filtros: filtros),
+        const MyCookbookScreen(),
+        const ShoppingListScreen(),
+        const MapScreen(),
+      ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+       key: scaffoldKey,
+      drawer: Drawer(
+        child: FiltrosPainel(
+          filtros: filtros,
+          onAplicar: (novos) {
+            setState(() {
+              filtros = novos;
+            });
+          },
+        ),
+      ),  
       extendBody: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -67,7 +81,7 @@ class _PaginaPrincipalState extends State<PaginaPrincipal> {
             backgroundColor: Colors.black.withValues(alpha: 0.04),
             child: IconButton(
               icon: const Icon(Icons.search, color: Colors.black87, size: 20),
-              onPressed: () => setState(() => indiceAtual = 0),
+              onPressed: () => scaffoldKey.currentState!.openDrawer(),
             ),
           ),
         ),

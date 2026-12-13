@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart';
 import 'package:cookbook/auth.dart';
-import 'package:cookbook/widgets/recipecard.dart';
+import 'package:cookbook/widgets/recipecardprofilewidget.dart';
 import 'package:cookbook/Models/recipes_model.dart';
 import 'package:cookbook/Controllers/recipes_controller.dart';
 
