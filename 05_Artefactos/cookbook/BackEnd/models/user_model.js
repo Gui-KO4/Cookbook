@@ -127,6 +127,25 @@ class User {
         );
         return rows[0];
     }
+    static async updateBio(id, bio) {
+    const [result] = await pool.query(
+        'UPDATE Utilizador SET uti_bio = ? WHERE uti_id_utilizador = ?',
+        [bio, id]
+    );
+    return result.affectedRows > 0;
+}
+static async findFavorites(id) {
+    const [rows] = await pool.query(
+        `SELECT r.*
+         FROM Receitas r
+         INNER JOIN Favoritos f ON f.fav_id_receita = r.rec_id_receita
+         WHERE f.fav_id_utilizador = ?
+           AND (r.rec_visibilidade = 'Publico' OR r.rec_id_autor = f.fav_id_utilizador)
+         ORDER BY f.fav_data_added DESC`,
+        [id]
+    );
+    return rows;
+}
 }
 
 module.exports = User;

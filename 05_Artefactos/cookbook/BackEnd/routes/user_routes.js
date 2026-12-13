@@ -72,4 +72,32 @@ router.get('/me', auth, async (req, res) => {
     }
 });
 
+router.put('/me', auth, async (req, res) => {
+    try {
+        const { bio } = req.body;
+        if (typeof bio !== 'string') {
+            return res.status(400).json({ msg: 'Bio inválida' });
+        }
+
+        const cleanBio = bio.trim() || null;
+        const ok = await User.updateBio(req.user.userId, cleanBio);
+        if (!ok) {
+            return res.status(404).json({ msg: 'User não encontrado' });
+        }
+        res.json({ msg: 'Perfil atualizado', bio: cleanBio });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Erro no servidor' });
+    }
+});
+router.get('/me/favorites', auth, async (req, res) => {
+    try {
+        const favoritas = await User.findFavorites(req.user.userId);
+        res.json(favoritas);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Erro no servidor' });
+    }
+})
+
 module.exports = router;
