@@ -22,7 +22,7 @@ Cada linha soma 100%.
 
 | Tarefa principal | André | Guilherme | Henrique | Leandro | Total |
 |---|---|---|---|---|---|
-| Proposta, WBS, Gantt e documentação | 15% | 35% | 15% | 35% | 100% |
+| Proposta, WBS, Gantt e documentação | 10% | 55% | 10% | 25% | 100% |
 | Mockups, UX e guia de estilo (Figma) | 15% | 15% | 55% | 15% | 100% |
 | Base de dados (ER, create/populate/queries) | 10% | 25% | 10% | 55% | 100% |
 | Servidor REST (Node.js, JWT, rotas e modelos) | 20% | 20% | 20% | 20% | 100% |
