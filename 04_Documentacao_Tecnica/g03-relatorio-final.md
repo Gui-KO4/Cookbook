@@ -24,14 +24,14 @@ Cada linha soma 100%.
 
 | Tarefa principal | André | Guilherme | Henrique | Leandro | Total |
 |---|---|---|---|---|---|
-| Proposta, WBS, Gantt e documentação | __ | __ | __ | __ | 100% |
-| Mockups, UX e guia de estilo (Figma) | __ | __ | __ | __ | 100% |
-| Base de dados (ER, create/populate/queries) | __ | __ | __ | __ | 100% |
-| Servidor REST (Node.js, JWT, rotas e modelos) | __ | __ | __ | __ | 100% |
-| App: autenticação (login/registo) | __ | __ | __ | __ | 100% |
-| App: feed, detalhe de receita, avaliações e favoritos | __ | __ | __ | __ | 100% |
-| App: lista de compras e mapa de lojas | __ | __ | __ | __ | 100% |
-| App: perfil, navegação e "O meu CookBook" | __ | __ | __ | __ | 100% |
+| Proposta, WBS, Gantt e documentação | 15% | 35% | 15% | 35% | 100% |
+| Mockups, UX e guia de estilo (Figma) | 15% | 15% | 55% | 15% | 100% |
+| Base de dados (ER, create/populate/queries) | 10% | 25% | 10% | 55% | 100% |
+| Servidor REST (Node.js, JWT, rotas e modelos) | 20% | 20% | 20% | 20% | 100% |
+| App: autenticação (login/registo) | 70% | 10% | 10% | 10% | 100% |
+| App: feed, detalhe de receita, avaliações e favoritos | 20% | 20% | 20% | 20% | 100% |
+| App: lista de compras e mapa de lojas | 3.33% | 3.33% | 3.33% | 90% | 100% |
+| App: perfil, navegação e "O meu CookBook" | 20% | 20% | 20% | 20% | 100% |
 
 ## 2. Descrição da aplicação e problema
 
