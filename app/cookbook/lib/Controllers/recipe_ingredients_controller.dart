@@ -48,6 +48,34 @@ class RecipeIngredientsController {
     }
   }
 
+  static Future<bool> addIngredientData({
+    required int recipeId,
+    required int ingredientId,
+    required double quantidade,
+    required String unidade,
+    String? nota,
+  }) async {
+    final cleanNota = nota?.trim();
+    try {
+      final response = await http.post(
+        Uri.parse(baseUrl),
+        headers: await AuthService.getAuthHeaders(),
+        body: jsonEncode({
+          'lst_id_receita': recipeId,
+          'lst_id_ingrediente': ingredientId,
+          'lst_quantidade': quantidade,
+          'lst_unidade': unidade.trim(),
+          'lst_nota':
+              (cleanNota != null && cleanNota.isNotEmpty) ? cleanNota : null,
+        }),
+      );
+      return response.statusCode == 201;
+    } catch (e) {
+      debugPrint('Erro ao adicionar ingrediente à receita: $e');
+      return false;
+    }
+  }
+
   static Future<bool> updateIngredient({
     required int recipeId,
     required int ingredientId,

@@ -32,4 +32,26 @@ class IngredientsController {
     }
     return [];
   }
+
+  Future<Ingrediente?> createIngredient(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return null;
+
+    final url = Uri.parse('$baseUrl/ingredients');
+    try {
+      final response = await http.post(
+        url,
+        headers: await AuthService.getAuthHeaders(),
+        body: jsonEncode({'name': trimmed}),
+      );
+      if (response.statusCode == 201) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        return Ingrediente.fromJson(data);
+      }
+      debugPrint('Error creating ingredient: ${response.statusCode}');
+    } catch (e) {
+      debugPrint('Failed to create ingredient: $e');
+    }
+    return null;
+  }
 }

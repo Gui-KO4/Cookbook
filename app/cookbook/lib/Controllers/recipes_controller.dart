@@ -95,4 +95,48 @@ class ReceitaService {
       return 0;
     }
   }
+
+  static Future<Receita?> createReceita({
+    required String titulo,
+    String? descricao,
+    required int tempoPreparacao,
+    int tempoForno = 0,
+    String dificuldade = 'Medio',
+    String visibilidade = 'Publico',
+    String? foto,
+  }) async {
+    try {
+      final cleanDescricao = descricao?.trim();
+      final cleanFoto = foto?.trim();
+
+      final response = await http.post(
+        Uri.parse(baseUrl),
+        headers: await AuthService.getAuthHeaders(),
+        body: jsonEncode({
+          'rec_titulo': titulo.trim(),
+          'rec_descricao':
+              (cleanDescricao != null && cleanDescricao.isNotEmpty)
+                  ? cleanDescricao
+                  : null,
+          'rec_tempo_preparacao': tempoPreparacao,
+          'rec_tempo_forno': tempoForno,
+          'rec_dificuldade': dificuldade,
+          'rec_visibilidade': visibilidade,
+          'rec_foto':
+              (cleanFoto != null && cleanFoto.isNotEmpty) ? cleanFoto : null,
+        }),
+      );
+
+      if (response.statusCode == 201) {
+        final Map<String, dynamic> body = jsonDecode(response.body);
+        return Receita.fromJson(body);
+      }
+      debugPrint(
+          'Erro ao criar receita: ${response.statusCode} ${response.body}');
+      return null;
+    } catch (e) {
+      debugPrint('Falha ao criar receita: $e');
+      return null;
+    }
+  }
 }

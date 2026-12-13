@@ -52,6 +52,30 @@ class StepsController {
     }
   }
 
+  static Future<bool> addStep({
+    required int recipeId,
+    required int ordem,
+    required String instrucoes,
+    int? duracaoMin,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse(baseUrl),
+        headers: await AuthService.getAuthHeaders(),
+        body: jsonEncode({
+          'pso_id_receita': recipeId,
+          'pso_ordem': ordem,
+          'pso_instrucoes': instrucoes.trim(),
+          'pso_duracao_min': duracaoMin,
+        }),
+      );
+      return response.statusCode == 201;
+    } catch (e) {
+      debugPrint('Erro ao criar passo: $e');
+      return false;
+    }
+  }
+
   static Future<bool> updateStep({
     required int stepId,
     int? ordem,

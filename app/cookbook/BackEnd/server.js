@@ -24,6 +24,8 @@ const recipeIngredientsRoutes = require('./routes/recipe_ingredients_routes');
 const stepsRoutes = require('./routes/steps_routes');
 const ratingsRoutes = require('./routes/ratings_routes');
 const userRoutes = require('./routes/user_routes');
+const categoriesRoutes = require('./routes/categories_routes');
+const recipeCategoriesRoutes = require('./routes/recipe_categories_routes');
 
 // API Endpoints
 app.use('/api/ingredients', ingredientRoutes);
@@ -34,6 +36,8 @@ app.use('/api/recipe-ingredients', recipeIngredientsRoutes);
 app.use('/api/steps', stepsRoutes);
 app.use('/api/ratings', ratingsRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/categories', categoriesRoutes);
+app.use('/api/recipe-categories', recipeCategoriesRoutes);
 
 
 // Start server only if DB connection succeeds
