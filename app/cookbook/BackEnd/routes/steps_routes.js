@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const Step = require('../models/steps_model');
+const Recipe = require('../models/recipe_models');
+const auth = require('../middleware/auth');
+
+router.use(auth);
 
 router.get('/', (req, res) => {
     res.status(400).json({ msg: 'Recipe ID is required' });
@@ -21,7 +25,7 @@ router.get('/:recipeId', async (req, res) => {
     }
 });
 
-// Create a step for a recipe
+// Create a step for a recipe (author or admin only)
 router.post('/', async (req, res) => {
     const { pso_id_receita, pso_ordem, pso_instrucoes, pso_duracao_min } = req.body;
 
@@ -45,6 +49,14 @@ router.post('/', async (req, res) => {
     }
 
     try {
+        const recipe = await Recipe.getById(pso_id_receita);
+        if (!recipe) {
+            return res.status(404).json({ msg: 'Recipe not found' });
+        }
+        if (recipe.rec_id_autor !== req.user.userId && !req.user.isAdmin) {
+            return res.status(403).json({ msg: 'Sem permissão para alterar esta receita' });
+        }
+
         const insertId = await Step.create(req.body);
         const created = await Step.getById(insertId);
         res.status(201).json(created);
@@ -59,7 +71,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-// Update a step
+// Update a step (author or admin only)
 router.patch('/:stepId', async (req, res) => {
     const { stepId } = req.params;
     const { pso_ordem, pso_instrucoes, pso_duracao_min } = req.body;
@@ -83,12 +95,19 @@ router.patch('/:stepId', async (req, res) => {
     }
 
     try {
+        const existingStep = await Step.getById(stepId);
+        if (!existingStep) {
+            return res.status(404).json({ msg: 'Step not found' });
+        }
+
+        const recipe = await Recipe.getById(existingStep.pso_id_receita);
+        if (!recipe || (recipe.rec_id_autor !== req.user.userId && !req.user.isAdmin)) {
+            return res.status(403).json({ msg: 'Sem permissão para alterar esta receita' });
+        }
+
         const updated = await Step.update(stepId, req.body);
         if (updated === null) {
             return res.status(400).json({ msg: 'No valid fields provided to update' });
-        }
-        if (!updated) {
-            return res.status(404).json({ msg: 'Step not found' });
         }
         const step = await Step.getById(stepId);
         res.json(step);
@@ -100,7 +119,7 @@ router.patch('/:stepId', async (req, res) => {
     }
 });
 
-// Delete a step
+// Delete a step (author or admin only)
 router.delete('/:stepId', async (req, res) => {
     const { stepId } = req.params;
     if (isNaN(stepId)) {
@@ -108,10 +127,17 @@ router.delete('/:stepId', async (req, res) => {
     }
 
     try {
-        const deleted = await Step.delete(stepId);
-        if (!deleted) {
+        const existingStep = await Step.getById(stepId);
+        if (!existingStep) {
             return res.status(404).json({ msg: 'Step not found' });
         }
+
+        const recipe = await Recipe.getById(existingStep.pso_id_receita);
+        if (!recipe || (recipe.rec_id_autor !== req.user.userId && !req.user.isAdmin)) {
+            return res.status(403).json({ msg: 'Sem permissão para alterar esta receita' });
+        }
+
+        await Step.delete(stepId);
         res.json({ msg: 'Step deleted successfully' });
     } catch (err) {
         res.status(500).json({ msg: 'Failed to delete step', error: err.message });

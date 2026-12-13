@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../auth.dart';
 import '../Models/recipe_ingredients_model.dart';
 
 class RecipeIngredientsController {
@@ -13,7 +14,10 @@ class RecipeIngredientsController {
 
   static Future<List<RecipeIngredient>> fetchByRecipe(int recipeId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/$recipeId'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/$recipeId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final List<dynamic> body = jsonDecode(response.body);
@@ -34,7 +38,7 @@ class RecipeIngredientsController {
     try {
       final response = await http.post(
         Uri.parse(baseUrl),
-        headers: {'Content-Type': 'application/json'},
+        headers: await AuthService.getAuthHeaders(),
         body: jsonEncode(ingredient.toJson()),
       );
       return response.statusCode == 201;
@@ -62,7 +66,7 @@ class RecipeIngredientsController {
     try {
       final response = await http.patch(
         Uri.parse('$baseUrl/$recipeId/$ingredientId'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await AuthService.getAuthHeaders(),
         body: jsonEncode(values),
       );
       return response.statusCode == 200;
@@ -74,8 +78,10 @@ class RecipeIngredientsController {
 
   static Future<bool> removeIngredient(int recipeId, int ingredientId) async {
     try {
-      final response =
-          await http.delete(Uri.parse('$baseUrl/$recipeId/$ingredientId'));
+      final response = await http.delete(
+        Uri.parse('$baseUrl/$recipeId/$ingredientId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
       return response.statusCode == 200;
     } catch (e) {
       debugPrint('Erro ao remover ingrediente da receita: $e');

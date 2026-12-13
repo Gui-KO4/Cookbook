@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const RecipeIngredient = require('../models/recipe_ingredients_model');
+const Recipe = require('../models/recipe_models');
+const auth = require('../middleware/auth');
+
+router.use(auth);
 
 router.get('/', (req, res) => {
     res.status(400).json({ msg: 'Recipe ID is required' });
@@ -21,7 +25,7 @@ router.get('/:recipeId', async (req, res) => {
     }
 });
 
-// Add an ingredient to a recipe
+// Add an ingredient to a recipe (author or admin only)
 router.post('/', async (req, res) => {
     const { lst_id_receita, lst_id_ingrediente, lst_quantidade, lst_unidade, lst_nota } = req.body;
 
@@ -37,6 +41,14 @@ router.post('/', async (req, res) => {
     }
 
     try {
+        const recipe = await Recipe.getById(lst_id_receita);
+        if (!recipe) {
+            return res.status(404).json({ msg: 'Recipe not found' });
+        }
+        if (recipe.rec_id_autor !== req.user.userId && !req.user.isAdmin) {
+            return res.status(403).json({ msg: 'Sem permissão para alterar esta receita' });
+        }
+
         const created = await RecipeIngredient.add({
             lst_id_receita,
             lst_id_ingrediente,
@@ -56,7 +68,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-// Update quantity, unit, or note of an ingredient in a recipe
+// Update quantity, unit, or note of an ingredient in a recipe (author or admin only)
 router.patch('/:recipeId/:ingredientId', async (req, res) => {
     const { recipeId, ingredientId } = req.params;
     const { lst_quantidade, lst_unidade } = req.body;
@@ -72,6 +84,14 @@ router.patch('/:recipeId/:ingredientId', async (req, res) => {
     }
 
     try {
+        const recipe = await Recipe.getById(recipeId);
+        if (!recipe) {
+            return res.status(404).json({ msg: 'Recipe not found' });
+        }
+        if (recipe.rec_id_autor !== req.user.userId && !req.user.isAdmin) {
+            return res.status(403).json({ msg: 'Sem permissão para alterar esta receita' });
+        }
+
         const updated = await RecipeIngredient.update(recipeId, ingredientId, req.body);
         if (updated === null) {
             return res.status(400).json({ msg: 'No valid fields provided to update' });
@@ -85,7 +105,7 @@ router.patch('/:recipeId/:ingredientId', async (req, res) => {
     }
 });
 
-// Remove an ingredient from a recipe
+// Remove an ingredient from a recipe (author or admin only)
 router.delete('/:recipeId/:ingredientId', async (req, res) => {
     const { recipeId, ingredientId } = req.params;
     if (isNaN(recipeId) || isNaN(ingredientId)) {
@@ -93,6 +113,14 @@ router.delete('/:recipeId/:ingredientId', async (req, res) => {
     }
 
     try {
+        const recipe = await Recipe.getById(recipeId);
+        if (!recipe) {
+            return res.status(404).json({ msg: 'Recipe not found' });
+        }
+        if (recipe.rec_id_autor !== req.user.userId && !req.user.isAdmin) {
+            return res.status(403).json({ msg: 'Sem permissão para alterar esta receita' });
+        }
+
         const removed = await RecipeIngredient.remove(recipeId, ingredientId);
         if (!removed) {
             return res.status(404).json({ msg: 'Recipe ingredient not found' });

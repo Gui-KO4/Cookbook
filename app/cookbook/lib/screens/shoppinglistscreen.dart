@@ -32,17 +32,12 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   }
 
   Future<void> _initSession() async {
-    setState(() => _isLoadingShopping = true);
     final userId = await AuthService.getUserId();
     if (!mounted) return;
 
-    setState(() => _userId = userId);
-
+    _userId = userId;
     if (userId == null) {
-      setState(() {
-        _shoppingItems = [];
-        _isLoadingShopping = false;
-      });
+      setState(() => _isLoadingShopping = false);
       return;
     }
 
@@ -139,63 +134,6 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     );
   }
 
-  Widget _buildGuestPrompt() {
-    return Expanded(
-      child: Center(
-        child: Card(
-          margin: EdgeInsets.zero,
-          elevation: 2,
-          shadowColor: Colors.black12,
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.shopping_cart_outlined,
-                  size: 48,
-                  color: Color(0xFF1B4D3E),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Faça login para usar a lista de compras',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () async {
-                    await Navigator.pushNamed(context, '/login');
-                    if (mounted) _initSession();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1B4D3E),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text('Fazer Login'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final toCollect = _shoppingItems.where((i) => !i.isChecked).toList();
@@ -229,127 +167,121 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  if (_userId != null)
-                    ElevatedButton(
-                      onPressed: _shoppingItems.isEmpty ? null : _clearList,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            const Color.fromRGBO(186, 238, 217, 1.0),
-                        foregroundColor: const Color(0xFF1B4D3E),
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        shape: const CircleBorder(),
+                  ElevatedButton(
+                    onPressed: _shoppingItems.isEmpty ? null : _clearList,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor:
+                          const Color.fromRGBO(186, 238, 217, 1.0),
+                      foregroundColor: const Color(0xFF1B4D3E),
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
                       ),
-                      child: const Icon(Icons.refresh),
+                      shape: const CircleBorder(),
                     ),
+                    child: const Icon(Icons.refresh),
+                  ),
                 ],
               ),
             ),
           ),
-          if (_isLoadingShopping)
-            const Expanded(
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_userId == null)
-            _buildGuestPrompt()
-          else ...[
-            // Dropdown
-            Card(
-              margin: EdgeInsets.zero,
-              elevation: 2,
-              shadowColor: Colors.black12,
-              color: Colors.white,
-              clipBehavior: Clip.hardEdge,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: ExpansionTile(
-                maintainState: true,
-                title: const Text(
-                  'Ingredientes',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                iconColor: const Color(0xFF1B4D3E),
-                shape: const Border(),
-                children: [
-                  SizedBox(
-                    height: 200,
-                    child: FutureBuilder<List<Ingrediente>>(
-                      future: _ingredientsFuture,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const Center(
-                              child: CircularProgressIndicator());
-                        }
-                        final ingredients = snapshot.data ?? [];
-                        if (ingredients.isEmpty) {
-                          return const Center(child: Text('Sem ingredientes'));
-                        }
-                        return ListView.builder(
-                          padding: const EdgeInsets.all(12),
-                          itemExtent: 60,
-                          itemCount: ingredients.length,
-                          itemBuilder: (context, index) {
-                            final ing = ingredients[index];
-                            return DropdownIngredientCard(
-                              ingredient: ing,
-                              onAdd: (quantity) {
-                                _addOrUpdateItem(ing.id, quantity.toDouble());
-                              },
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
+
+          // Dropdown
+          Card(
+            margin: EdgeInsets.zero,
+            elevation: 2,
+            shadowColor: Colors.black12,
+            color: Colors.white,
+            clipBehavior: Clip.hardEdge,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: ExpansionTile(
+              maintainState: true,
+              title: const Text(
+                'Ingredientes',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              iconColor: const Color(0xFF1B4D3E),
+              shape: const Border(),
               children: [
-                Text(
-                  'Por recolher (${toCollect.length})',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                SizedBox(
+                  height: 200,
+                  child: FutureBuilder<List<Ingrediente>>(
+                    future: _ingredientsFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      final ingredients = snapshot.data ?? [];
+                      if (ingredients.isEmpty) {
+                        return const Center(child: Text('Sem ingredientes'));
+                      }
+                      return ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemExtent: 60,
+                        itemCount: ingredients.length,
+                        itemBuilder: (context, index) {
+                          final ing = ingredients[index];
+                          return DropdownIngredientCard(
+                            ingredient: ing,
+                            onAdd: (quantity) {
+                              _addOrUpdateItem(ing.id, quantity.toDouble());
+                            },
+                          );
+                        },
+                      );
+                    },
                   ),
-                ),
-                const Text(
-                  'Ingredientes',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 80),
-                children: [
-                  ...toCollect.map(_buildItemCard),
-                  const SizedBox(height: 12),
-                  Row(
+          ),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Por recolher (${toCollect.length})',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Text(
+                'Ingredientes',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ],
+          ),
+
+          Expanded(
+            child: _isLoadingShopping
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: const EdgeInsets.only(bottom: 80),
                     children: [
-                      const Icon(Icons.task_alt),
-                      const SizedBox(width: 10),
-                      Text(
-                        'Recolhido (${collected.length})',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      ...toCollect.map(_buildItemCard),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(Icons.task_alt),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Recolhido (${collected.length})',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 8),
+                      ...collected.map(_buildItemCard),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  ...collected.map(_buildItemCard),
-                ],
-              ),
-            ),
-          ],
+          ),
         ],
       ),
     );

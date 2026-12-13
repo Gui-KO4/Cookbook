@@ -3,19 +3,17 @@ const pool = require('../config/db.js');
 const saltRounds = 11;
 
 class User {
-    constructor(id, username, password, email, foto = null, bio = null) {
+    constructor(id, username, password, email, bio = null) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.email = email;
-        this.foto = foto;
         this.bio = bio;
     }
 
     async register() {
         const cleanUsername = typeof this.username === 'string' ? this.username.trim() : '';
         const cleanEmail = typeof this.email === 'string' ? this.email.trim() : '';
-        const cleanFoto = typeof this.foto === 'string' ? this.foto.trim() || null : null;
         const cleanBio = typeof this.bio === 'string' ? this.bio.trim() || null : null;
 
         if (!cleanUsername || !this.password || !cleanEmail) {
@@ -28,9 +26,9 @@ class User {
         try {
             const hashedPassword = await bcrypt.hash(this.password, saltRounds);
             const [result] = await pool.query(
-                `INSERT INTO Utilizador (uti_username, uti_email, uti_password_hash, uti_foto, uti_bio)
-                 VALUES (?, ?, ?, ?, ?)`,
-                [cleanUsername, cleanEmail, hashedPassword, cleanFoto, cleanBio]
+                `INSERT INTO Utilizador (uti_username, uti_email, uti_password_hash, uti_bio)
+                 VALUES (?, ?, ?, ?)`,
+                [cleanUsername, cleanEmail, hashedPassword, cleanBio]
             );
             return {
                 status: 201,
@@ -64,7 +62,6 @@ class User {
                         uti_username,
                         uti_email,
                         uti_password_hash,
-                        uti_foto,
                         uti_bio,
                         uti_admin_check,
                         uti_data_registo
@@ -89,7 +86,6 @@ class User {
                             uti_id_utilizador: user.uti_id_utilizador,
                             uti_username: user.uti_username,
                             uti_email: user.uti_email,
-                            uti_foto: user.uti_foto,
                             uti_bio: user.uti_bio,
                             uti_admin_check: Boolean(user.uti_admin_check),
                             uti_data_registo: user.uti_data_registo
@@ -116,6 +112,24 @@ class User {
             console.error('Error checking user existence:', err);
             throw err;
         }
+    }
+
+    static async findProfile(id) {
+        const [rows] = await pool.query(
+            `SELECT uti_id_utilizador, uti_username, uti_bio
+             FROM Utilizador
+             WHERE uti_id_utilizador = ?`,
+            [id]
+        );
+        return rows[0] || null;
+    }
+
+    static async updateBio(id, bio) {
+        const [result] = await pool.query(
+            'UPDATE Utilizador SET uti_bio = ? WHERE uti_id_utilizador = ?',
+            [bio, id]
+        );
+        return result.affectedRows > 0;
     }
 }
 

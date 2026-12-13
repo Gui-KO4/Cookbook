@@ -1,8 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const Recipe = require('../models/recipe_models');
+const auth = require('../middleware/auth');
+
+router.use(auth);
 
 router.get('/', async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ msg: 'Apenas administradores' });
+    }
+
     try {
         const recipes = await Recipe.getAll();
         res.json(recipes);
@@ -52,7 +59,7 @@ router.get('/new/count', async (req, res) => {
     }
 });
 
-// Get all recipes by user ID
+// Get all recipes by user ID (only public recipes if viewing another user)
 router.get('/user/:userId', async (req, res) => {
     const userId = req.params.userId;
     if (isNaN(userId)) {
@@ -60,7 +67,10 @@ router.get('/user/:userId', async (req, res) => {
     }
 
     try {
-        const recipes = await Recipe.getAllByUser(userId);
+        let recipes = await Recipe.getAllByUser(userId);
+        if (Number(userId) !== req.user.userId && !req.user.isAdmin) {
+            recipes = recipes.filter((r) => r.rec_visibilidade === 'Publico');
+        }
         if (recipes.length === 0) {
             return res.status(404).json({ msg: 'No recipes found for this user' });
         }
@@ -82,6 +92,13 @@ router.get('/:id', async (req, res) => {
         if (!recipe) {
             return res.status(404).json({ msg: 'Recipe not found' });
         }
+        if (
+            recipe.rec_visibilidade === 'Privado' &&
+            recipe.rec_id_autor !== req.user.userId &&
+            !req.user.isAdmin
+        ) {
+            return res.status(403).json({ msg: 'Esta receita é privada' });
+        }
         res.json(recipe);
     } catch (err) {
         res.status(500).json({ msg: 'Failed to get recipe', error: err.message });
@@ -90,13 +107,16 @@ router.get('/:id', async (req, res) => {
 
 // Create recipe
 router.post('/', async (req, res) => {
-    const { rec_id_autor, rec_titulo, rec_tempo_preparacao } = req.body;
-    if (!rec_id_autor || !rec_titulo || rec_tempo_preparacao === undefined) {
-        return res.status(400).json({ msg: 'rec_id_autor, rec_titulo, and rec_tempo_preparacao are required' });
+    const { rec_titulo, rec_tempo_preparacao } = req.body;
+    if (!rec_titulo || rec_tempo_preparacao === undefined) {
+        return res.status(400).json({ msg: 'rec_titulo and rec_tempo_preparacao are required' });
     }
 
     try {
-        const insertId = await Recipe.create(req.body);
+        const insertId = await Recipe.create({
+            ...req.body,
+            rec_id_autor: req.user.userId
+        });
         const created = await Recipe.getById(insertId);
         res.status(201).json(created);
     } catch (err) {
@@ -107,7 +127,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-// Update recipe
+// Update recipe (author or admin only)
 router.patch('/:id', async (req, res) => {
     const recipeId = req.params.id;
     if (isNaN(recipeId)) {
@@ -115,12 +135,17 @@ router.patch('/:id', async (req, res) => {
     }
 
     try {
+        const existing = await Recipe.getById(recipeId);
+        if (!existing) {
+            return res.status(404).json({ msg: 'Recipe not found' });
+        }
+        if (existing.rec_id_autor !== req.user.userId && !req.user.isAdmin) {
+            return res.status(403).json({ msg: 'Sem permissão para editar esta receita' });
+        }
+
         const updated = await Recipe.update(recipeId, req.body);
         if (updated === null) {
             return res.status(400).json({ msg: 'No valid fields provided to update' });
-        }
-        if (!updated) {
-            return res.status(404).json({ msg: 'Recipe not found' });
         }
         const recipe = await Recipe.getById(recipeId);
         res.json(recipe);
@@ -129,7 +154,7 @@ router.patch('/:id', async (req, res) => {
     }
 });
 
-// Delete recipe
+// Delete recipe (author or admin only)
 router.delete('/:id', async (req, res) => {
     const recipeId = req.params.id;
     if (isNaN(recipeId)) {
@@ -137,10 +162,15 @@ router.delete('/:id', async (req, res) => {
     }
 
     try {
-        const deleted = await Recipe.delete(recipeId);
-        if (!deleted) {
+        const existing = await Recipe.getById(recipeId);
+        if (!existing) {
             return res.status(404).json({ msg: 'Recipe not found' });
         }
+        if (existing.rec_id_autor !== req.user.userId && !req.user.isAdmin) {
+            return res.status(403).json({ msg: 'Sem permissão para eliminar esta receita' });
+        }
+
+        await Recipe.delete(recipeId);
         res.json({ msg: 'Recipe deleted successfully' });
     } catch (err) {
         res.status(500).json({ msg: 'Failed to delete recipe', error: err.message });

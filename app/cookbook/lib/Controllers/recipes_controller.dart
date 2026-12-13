@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../auth.dart';
 import '/Models/recipes_model.dart';
 
 class ReceitaService {
@@ -13,8 +14,10 @@ class ReceitaService {
 
   static Future<List<Receita>> fetchReceitas() async {
     try {
-      final response =
-          await http.get(Uri.parse('$baseUrl/public/with-username'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/public/with-username'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final List<dynamic> body = jsonDecode(response.body);
@@ -31,7 +34,10 @@ class ReceitaService {
 
   static Future<List<Receita>> fetchReceitasPorUser(int userId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/user/$userId'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/user/$userId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final List<dynamic> body = jsonDecode(response.body);
@@ -49,7 +55,10 @@ class ReceitaService {
 
   static Future<Receita> fetchReceitaPorId(int id) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/$id'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/$id'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final dynamic body = jsonDecode(response.body);
@@ -70,7 +79,10 @@ class ReceitaService {
 
   static Future<int> fetchNewRecipesCount() async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/new/count'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/new/count'),
+        headers: await AuthService.getAuthHeaders(),
+      );
       if (response.statusCode == 200) {
         final Map<String, dynamic> body = jsonDecode(response.body);
         final rawCount = body['AmountOfNewRecipes'];

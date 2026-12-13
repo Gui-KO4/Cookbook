@@ -61,14 +61,11 @@ class LoginForm extends State<LoginPage> {
         final user = body['user'] as Map<String, dynamic>;
         final userId =
             (user['uti_id_utilizador'] ?? user['id_utilizador']) as int;
-        final username =
-            (user['uti_username'] ?? user['username'] ?? '') as String;
         final isAdmin = user['uti_admin_check'] == true;
 
         await AuthService.saveSession(
           token: body['token'] as String,
           userId: userId,
-          username: username,
           isAdmin: isAdmin,
         );
 

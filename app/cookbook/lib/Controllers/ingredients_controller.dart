@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../auth.dart';
 import '../Models/ingredients_model.dart';
 
 class IngredientsController {
@@ -14,7 +15,10 @@ class IngredientsController {
   Future<List<Ingrediente>> fetchAllIngredients() async {
     final url = Uri.parse('$baseUrl/ingredients');
     try {
-      final response = await http.get(url);
+      final response = await http.get(
+        url,
+        headers: await AuthService.getAuthHeaders(),
+      );
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
         return data

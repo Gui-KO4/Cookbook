@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../auth.dart';
 import '../Models/steps_model.dart';
 
 class StepsController {
@@ -13,7 +14,10 @@ class StepsController {
 
   static Future<List<RecipeStep>> fetchByRecipe(int recipeId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/$recipeId'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/$recipeId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final List<dynamic> body = jsonDecode(response.body);
@@ -33,7 +37,7 @@ class StepsController {
     try {
       final response = await http.post(
         Uri.parse(baseUrl),
-        headers: {'Content-Type': 'application/json'},
+        headers: await AuthService.getAuthHeaders(),
         body: jsonEncode(step.toJson()),
       );
 
@@ -65,7 +69,7 @@ class StepsController {
     try {
       final response = await http.patch(
         Uri.parse('$baseUrl/$stepId'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await AuthService.getAuthHeaders(),
         body: jsonEncode(payload),
       );
       return response.statusCode == 200;
@@ -77,7 +81,10 @@ class StepsController {
 
   static Future<bool> deleteStep(int stepId) async {
     try {
-      final response = await http.delete(Uri.parse('$baseUrl/$stepId'));
+      final response = await http.delete(
+        Uri.parse('$baseUrl/$stepId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
       return response.statusCode == 200;
     } catch (e) {
       debugPrint('Erro ao remover passo: $e');

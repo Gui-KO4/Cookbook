@@ -11,7 +11,6 @@ CREATE TABLE Utilizador (
     uti_username VARCHAR(50) NOT NULL UNIQUE,
     uti_email VARCHAR(150) NOT NULL UNIQUE,
     uti_password_hash VARCHAR(255) NOT NULL,
-    uti_foto VARCHAR(500) DEFAULT NULL,
     uti_bio TEXT DEFAULT NULL,
     uti_admin_check BOOLEAN DEFAULT FALSE,
     uti_data_registo DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP

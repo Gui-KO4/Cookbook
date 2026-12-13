@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const Ingredient = require('../models/ingredients_model');
+const auth = require('../middleware/auth');
+
+router.use(auth);
 
 // Get all ingredients
 router.get('/', async (req, res) => {
@@ -48,8 +51,12 @@ router.post('/', async (req, res) => {
     }
 });
 
-// Update ingredient
+// Update ingredient (admin only)
 router.patch('/:id', async (req, res) => {
+    if (!req.user.isAdmin) {
+        return res.status(403).json({ msg: 'Apenas administradores podem editar ingredientes' });
+    }
+
     const id = req.params.id;
     const { name } = req.body;
 

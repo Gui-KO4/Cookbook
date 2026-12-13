@@ -10,6 +10,7 @@ import 'package:cookbook/screens/registerscreen.dart';
 import 'package:cookbook/screens/createrecipe.dart';
 import 'package:cookbook/screens/mycookbookscreen.dart';
 import 'package:cookbook/widgets/navbar.dart';
+import 'package:cookbook/screens/profilepagescreen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,7 @@ class MyApp extends StatelessWidget {
         '/register': (context) => const RegisterPage(),
         '/login': (context) => const LoginPage(),
         '/createRecipeIng': (context) => const CreateRecipeScreen(),
+        '/profile': (context) => const ProfilePage(),
       },
     );
   }
@@ -103,7 +105,7 @@ class _PaginaPrincipalState extends State<PaginaPrincipal> {
               backgroundColor: const Color(0xFF1B4D3E),
               child: IconButton(
                 padding: EdgeInsets.zero,
-                onPressed: () => Navigator.pushNamed(context, '/login'),
+                onPressed: () => Navigator.pushNamed(context, '/profile'),
                 icon: const Icon(
                   Icons.person_outline,
                   color: Colors.white,

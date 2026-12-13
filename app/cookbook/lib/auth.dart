@@ -20,13 +20,11 @@ class AuthService {
   static Future<void> saveSession({
     required String token,
     required int userId,
-    required String username,
     bool isAdmin = false,
   }) async {
     await Future.wait([
       _storage.write(key: _tokenKey, value: token),
       _storage.write(key: _userIdKey, value: userId.toString()),
-      _storage.write(key: _usernameKey, value: username),
       _storage.write(key: _isAdminKey, value: isAdmin.toString()),
     ]);
   }

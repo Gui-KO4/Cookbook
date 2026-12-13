@@ -7,7 +7,7 @@ const auth = require('../middleware/auth');
 // Register a new user
 router.post('/register', async (req, res) => {
     try {
-        const { username, email, password, foto, bio } = req.body;
+        const { username, email, password, bio } = req.body;
 
         if (!username || !email || !password) {
             return res.status(400).json({
@@ -20,7 +20,7 @@ router.post('/register', async (req, res) => {
             return res.status(409).json({ msg: 'O user já existe' });
         }
 
-        const user = new User(null, username, password, email, foto, bio);
+        const user = new User(null, username, password, email, bio);
         const result = await user.register();
         res.status(result.status).json(result.result);
     } catch (err) {
@@ -57,6 +57,59 @@ router.post('/login', async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ msg: 'Login falhou', error: err.message });
+    }
+});
+
+// Get logged-in user's profile
+router.get('/me', auth, async (req, res) => {
+    try {
+        const profile = await User.findProfile(req.user.userId);
+        if (!profile) {
+            return res.status(404).json({ msg: 'User não encontrado' });
+        }
+        res.json(profile);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Erro no servidor' });
+    }
+});
+
+// Update logged-in user's bio
+router.patch('/me', auth, async (req, res) => {
+    try {
+        const { bio } = req.body;
+        if (typeof bio !== 'string') {
+            return res.status(400).json({ msg: 'Bio inválida' });
+        }
+
+        const cleanBio = bio.trim() || null;
+        const ok = await User.updateBio(req.user.userId, cleanBio);
+        if (!ok) {
+            return res.status(404).json({ msg: 'User não encontrado' });
+        }
+        res.json({ msg: 'Perfil atualizado', bio: cleanBio });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Erro no servidor' });
+    }
+});
+
+// Get any user's public profile by ID
+router.get('/:id', auth, async (req, res) => {
+    const id = req.params.id;
+    if (isNaN(id)) {
+        return res.status(400).json({ msg: 'ID inválido' });
+    }
+
+    try {
+        const profile = await User.findProfile(id);
+        if (!profile) {
+            return res.status(404).json({ msg: 'User não encontrado' });
+        }
+        res.json(profile);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Erro no servidor' });
     }
 });
 
