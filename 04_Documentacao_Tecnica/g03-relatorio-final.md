@@ -50,7 +50,7 @@ A motivação é económica e ambiental: poupar dinheiro e reduzir o desperdíci
 
 ## 4. Público-alvo
 
-Famílias e jovens adultos com pouco tempo, interessados em cozinhar, descobrir receitas e organizar as compras. Não é exigida experiência culinária.
+Famílias e jovens adultos com pouco tempo, interessados em cozinhar, descobrir receitas e organizar as compras. Não é exigida experiência culinária. O perfil foi validado com um inquérito a potenciais utilizadores, que originou a persona e o mapa de jornada (ver [pesquisa do utilizador](../Interfaces%20e%20usabilidade/UxResearch.md#pesquisa-do-utilizador) e [dados de investigação](#10-anexos-e-ligações)).
 
 ## 5. Pesquisa de mercado
 
@@ -62,7 +62,7 @@ Famílias e jovens adultos com pouco tempo, interessados em cozinhar, descobrir 
 | Cookidoo | Receitas oficiais e guiadas | Ligado ao ecossistema Bimby |
 | Tasty | Conteúdo em vídeo | Sem gestão pessoal nem lista de compras integrada |
 
-O CookBook distingue-se por juntar numa só app receitas sociais, lista de compras e mapa de lojas.
+O CookBook distingue-se por juntar numa só app receitas sociais, lista de compras e mapa de lojas. A avaliação heurística da app de referência (Paprika) e a análise da concorrência estão na [pesquisa do utilizador](../Interfaces%20e%20usabilidade/UxResearch.md#concorrência) e no [relatório intermédio](Relatorio.md#5-pesquisa-de-mercado).
 
 ## 6. Solução implementada
 
@@ -78,7 +78,7 @@ A solução tem três camadas: **app Flutter/Dart** (MVC), **servidor Node.js/Ex
 | Programação de Dispositivos Móveis | App Flutter (ecrãs, navegação, controladores, modelos) e servidor Node.js REST |
 | Bases de Dados | Modelo ER, `create.sql`, `populate.sql`, `queries.sql`, vistas |
 | Redes e Comunicação de Dados | Arquitetura cliente-servidor, HTTP/REST, CORS, JWT |
-| Interfaces e Usabilidade | Pesquisa de utilizador, mockups Figma, guia de estilo |
+| Interfaces e Usabilidade | [Pesquisa de utilizador](../Interfaces%20e%20usabilidade/UxResearch.md), [mockups no Figma](https://www.figma.com/design/oDD551gVqZGYfd36AwwjQn/PMM---IADE---CookBook?node-id=0-1), [guia de estilo](../Interfaces%20e%20usabilidade/AppStyleGuide.md) e [relatório da Fase 2](../06_Dados_de_Investigacao/RelatorioFase2Interfaces.pdf) |
 | Matemática Discreta | Média das avaliações de cada receita, calculada a partir da base de dados (`AVG`); confirmar com os docentes se cumpre o requisito de método numérico (ver secção 9) |
 
 ### 6.3 Requisitos técnicos finais
@@ -101,7 +101,7 @@ A app segue **MVC**: `screens/` e `widgets/` (View), `Controllers/` (pedidos HTT
 | Servidor | Node.js, Express 5, `mysql2`, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv` |
 | Base de dados | MySQL 8 (MAMP) |
 | API externa | Geoapify Places |
-| Gestão e design | Git/GitHub, GitHub Projects, Figma |
+| Gestão e design | Git/GitHub, GitHub Projects, [Figma](https://www.figma.com/design/oDD551gVqZGYfd36AwwjQn/PMM---IADE---CookBook?node-id=0-1) |
 
 ### 6.6 Casos de utilização (atualizados)
 
@@ -117,7 +117,7 @@ A app segue **MVC**: `screens/` e `widgets/` (View), `Controllers/` (pedidos HTT
 
 ### 6.7 Diagrama de classes
 
-![Diagrama de classes](../02_Imagens/diagrama_classes.png)
+![Diagrama de classes (modelo de domínio)](../02_Imagens/ModeloDominio_CookBook.png)
 
 Os **controladores** (`lib/Controllers`) são classes com métodos estáticos que fazem os pedidos HTTP e devolvem modelos:
 
@@ -132,25 +132,44 @@ Os **controladores** (`lib/Controllers`) são classes com métodos estáticos qu
 
 ### 6.8 Dicionário de dados (modelo ER)
 
-A base de dados `CookBook` tem **13 tabelas** (Utilizador, Receitas, Passo, Ingrediente, ListaIngredientes, Categoria, Receita_Categoria, Avaliacoes, Favoritos, Colecao, Colecao_Receitas, ListaCompras, ComprasItems, das quais ListaIngredientes, Receita_Categoria, Favoritos e Colecao_Receitas são tabelas de associação) e **2 vistas** (`vw_receitas_com_autor`, `vw_receitas_ultima_semana`). Detalhe completo no anexo [`g03-dicionario-dados.md`](g03-dicionario-dados.md).
+A base de dados `CookBook` tem **13 tabelas** (Utilizador, Receitas, Passo, Ingrediente, ListaIngredientes, Categoria, Receita_Categoria, Avaliacoes, Favoritos, Colecao, Colecao_Receitas, ListaCompras, ComprasItems, das quais ListaIngredientes, Receita_Categoria, Favoritos e Colecao_Receitas são tabelas de associação) e **2 vistas** (`vw_receitas_com_autor`, `vw_receitas_ultima_semana`). Detalhe completo no [dicionário de dados](Relatorio-base-de-dados.md#3-dicionário-de-dados) da documentação da base de dados.
 
-![Modelo ER](../02_Imagens/er_modelo.png)
+![Modelo ER](../02_Imagens/modeloER.png)
 
 ### 6.9 Guia de dados (BD de exemplo)
 
-A base de exemplo, fictícia, tem 13 utilizadores, 17 categorias, 71 ingredientes, 32 receitas (29 públicas e 3 privadas), 123 passos, 216 linhas de ingredientes, 181 avaliações, 62 favoritos, 9 coleções e 6 listas de compras com 44 itens. O ficheiro `queries.sql` reúne consultas por utilizador, lista de compras, ingredientes, receitas (média de avaliações, filtros por categoria/tempo/dificuldade, top 5, últimos 7 dias) e favoritos/coleções. Ver o anexo do dicionário de dados.
+A base de exemplo, fictícia, tem 13 utilizadores, 17 categorias, 71 ingredientes, 32 receitas (29 públicas e 3 privadas), 123 passos, 216 linhas de ingredientes, 181 avaliações, 62 favoritos, 9 coleções e 6 listas de compras com 44 itens. O ficheiro `queries.sql` reúne consultas por utilizador, lista de compras, ingredientes, receitas (média de avaliações, filtros por categoria/tempo/dificuldade, top 5, últimos 7 dias) e favoritos/coleções. Ver o [guia de dados](Relatorio-base-de-dados.md#4-guia-de-dados) e os scripts [`create.sql`](../05_Artefactos/cookbook/database/create.sql), [`populate.sql`](../05_Artefactos/cookbook/database/populate.sql) e [`queries.sql`](../05_Artefactos/cookbook/database/queries.sql).
 
 ### 6.10 Documentação REST
 
-A API tem **41 endpoints** em 9 recursos (utilizadores, receitas, passos, ingredientes de receita, ingredientes, avaliações, favoritos, lista de compras, categorias). Documentação completa em [`g03-rest-api.md`](g03-rest-api.md).
+A API tem **41 endpoints** em 9 recursos (utilizadores, receitas, passos, ingredientes de receita, ingredientes, avaliações, favoritos, lista de compras, categorias). A documentação por endpoint (URL, método, parâmetros, respostas) da 2.ª entrega está na [secção 15 do relatório intermédio](Relatorio.md#15-documentação-rest); o código das rotas está em [`BackEnd/routes`](../05_Artefactos/cookbook/BackEnd/routes). [Por completar: `g03-rest-api.md` com os 41 endpoints finais, que ainda não existe no repositório.]
 
 ### 6.11 Manual do utilizador
 
-Disponível em [`g03-manual-utilizador.md`](g03-manual-utilizador.md).
+As instruções de instalação e execução estão no [README](../README.md#como-correr-a-aplicação) e os fluxos principais nos casos de utilização (6.6) e nos mockups (6.12). [Por completar: `g03-manual-utilizador.md`, que ainda não existe no repositório.]
 
 ### 6.12 Interfaces
 
-![Mockups Figma: registo, login, feed, filtros, lista de compras e mapa](../02_Imagens/mockups_resumo.png)
+Os mockups foram desenhados no [projeto Figma do grupo](https://www.figma.com/design/oDD551gVqZGYfd36AwwjQn/PMM---IADE---CookBook?node-id=0-1). As cores, tipografia e componentes estão no [guia de estilo](../Interfaces%20e%20usabilidade/AppStyleGuide.md) e a pesquisa que os fundamentou, nos [dados de investigação](#10-anexos-e-ligações).
+
+<table>
+  <tr>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image.png" width="150" alt="Registo"><br><sub>Registo</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image2.png" width="150" alt="Login"><br><sub>Login</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image4.png" width="150" alt="Feed"><br><sub>Feed</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image3.png" width="150" alt="Pesquisa e filtros"><br><sub>Pesquisa e filtros</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image5.png" width="150" alt="O meu CookBook (criadas)"><br><sub>O meu CookBook (criadas)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image6.png" width="150" alt="O meu CookBook (guardadas)"><br><sub>O meu CookBook (guardadas)</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image7.png" width="150" alt="Lista de compras"><br><sub>Lista de compras</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image8.png" width="150" alt="Mapa de lojas"><br><sub>Mapa de lojas</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image9.png" width="150" alt="Perfil próprio"><br><sub>Perfil próprio</sub></td>
+    <td align="center"><img src="../02_Imagens/Mockups/Figma/image10.png" width="150" alt="Perfil de outro utilizador"><br><sub>Perfil de outro utilizador</sub></td>
+  </tr>
+</table>
+
+Os esboços iniciais desenhados à mão estão em [`mockups_desenho.png`](../02_Imagens/Mockups/desenhos/mockups_desenho.png).
 
 ## 7. Planeamento e calendarização final
 
@@ -194,7 +213,30 @@ São tratados apenas dados mínimos (username, email, bio) e **fictícios**. As 
 
 **Limitações técnicas conhecidas:** os endpoints `PATCH/DELETE /shopping-list/:itemId` não verificam o dono do item; CORS aberto (`*`); as palavras-passe de teste estão em texto simples mas o servidor valida com bcrypt; `JWT_SECRET` falta no guia `Env-Format.md`.
 
-## 10. Bibliografia
+## 10. Anexos e ligações
+
+**Dados de investigação**
+
+| Documento | Conteúdo |
+|---|---|
+| [Relatório da Fase 2 – Interfaces (PDF)](../06_Dados_de_Investigacao/RelatorioFase2Interfaces.pdf) | Relatório de Interfaces e Usabilidade (pasta `06_Dados_de_Investigacao`) |
+| [Pesquisa do utilizador](../Interfaces%20e%20usabilidade/UxResearch.md) · [PDF](../Interfaces%20e%20usabilidade/UxResearch.pdf) | Inquérito, resultados, persona, mapa de jornada, avaliação heurística (Paprika), requisitos e estratégia UX |
+| [Gráficos e imagens da pesquisa](../Interfaces%20e%20usabilidade/assets) | Gráficos do inquérito, persona, mapa de jornada e capturas de referência |
+| [Guia de estilo da app](../Interfaces%20e%20usabilidade/AppStyleGuide.md) | Cores, tipografia e componentes |
+| [Relatório intermédio, secção 7](Relatorio.md#7-pesquisa-do-utilizador) | Pesquisa do utilizador resumida na 2.ª entrega |
+
+**Design e documentação técnica**
+
+| Recurso | Ligação |
+|---|---|
+| Mockups (Figma) | [Projeto Figma do grupo](https://www.figma.com/design/oDD551gVqZGYfd36AwwjQn/PMM---IADE---CookBook?node-id=0-1) |
+| Imagens do repositório | [`02_Imagens`](../02_Imagens) |
+| Base de dados | [Documentação](Relatorio-base-de-dados.md) · [`create.sql`](../05_Artefactos/cookbook/database/create.sql) · [`populate.sql`](../05_Artefactos/cookbook/database/populate.sql) · [`queries.sql`](../05_Artefactos/cookbook/database/queries.sql) |
+| Código-fonte | [`05_Artefactos/cookbook`](../05_Artefactos/cookbook) |
+| Proposta inicial | [Markdown](g03-proposta-v1.md) · [PDF](g03-proposta-v1.pdf) |
+| Relatório intermédio | [Markdown](Relatorio.md) · [PDF](Relatorio.pdf) |
+
+## 11. Bibliografia
 
 - Dart Dev. (s.d.). *Dart documentation*. <https://dart.dev/guides>
 - Flutter Dev. (s.d.). *Flutter documentation*. Google. <https://docs.flutter.dev/>
