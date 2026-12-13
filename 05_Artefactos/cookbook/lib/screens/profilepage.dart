@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart';
 import 'package:cookbook/auth.dart';
 import 'package:cookbook/widgets/recipecard.dart';
@@ -7,7 +8,8 @@ import 'package:cookbook/Models/recipes_model.dart';
 import 'package:cookbook/Controllers/recipes_controller.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  final int? userId;
+  const ProfilePage({super.key, this.userId});
 
   @override
   State<ProfilePage> createState() => ProfileState();
@@ -21,22 +23,31 @@ class ProfileState extends State<ProfilePage> {
   List<Receita> receitas = [];
   List<Receita> favoritas = [];
 
+  bool get meu => widget.userId == null;
+
   @override
   void initState() {
     super.initState();
     loadUser();
     loadRecipes();
-    loadFavorites();
+    if (meu) loadFavorites();
   }
 
   Future<void> loadUser() async {
-    final token = await AuthService.getToken();
-    if (token == null) return;
+    Response response;
 
-    final response = await get(
-      Uri.parse('http://localhost:3000/api/users/me'),
-      headers: {'Authorization': 'Bearer $token'},
-    );
+    if (meu) {
+      final token = await AuthService.getToken();
+      if (token == null) return;
+      response = await get(
+        Uri.parse('http://localhost:3000/api/users/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      );
+    } else {
+      response = await get(
+        Uri.parse('http://localhost:3000/api/users/${widget.userId}'),
+      );
+    }
 
     if (response.statusCode == 200) {
       final dados = jsonDecode(response.body);
@@ -48,10 +59,21 @@ class ProfileState extends State<ProfilePage> {
   }
 
   Future<void> loadRecipes() async {
-    final id = await AuthService.getUserId();
-    if (id == null) return;
+    List<Receita> lista;
 
-    final lista = await ReceitaService.fetchReceitasPorUser(id);
+    if (meu) {
+      final id = await AuthService.getUserId();
+      if (id == null) return;
+      lista = await ReceitaService.fetchReceitasPorUser(id);
+    } else {
+      final response = await get(
+        Uri.parse('http://localhost:3000/api/users/${widget.userId}/recipes'),
+      );
+      if (response.statusCode != 200) return;
+      final List<dynamic> dados = jsonDecode(response.body);
+      lista = dados.map((item) => Receita.fromJson(item)).toList();
+    }
+
     setState(() {
       receitas = lista;
       criadas = lista.length;
@@ -131,7 +153,13 @@ class ProfileState extends State<ProfilePage> {
     }
   }
 
-  // Lista de cards, usada para as criadas e para as guardadas
+  Future<void> partilhar() async {
+    await Clipboard.setData(ClipboardData(text: '@$username no CookBook'));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Copiado para partilhar')),
+    );
+  }
   Widget listaDeReceitas(List<Receita> lista) {
     return ListView.builder(
       shrinkWrap: true,
@@ -196,55 +224,68 @@ class ProfileState extends State<ProfilePage> {
                                 fontSize: 20, fontWeight: FontWeight.bold)),
                         const Text('Criadas'),
                       ]),
-                      Column(children: [
-                        Text('$guardadas',
-                            style: const TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.bold)),
-                        const Text('Guardadas'),
-                      ]),
+                      if (meu)
+                        Column(children: [
+                          Text('$guardadas',
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.bold)),
+                          const Text('Guardadas'),
+                        ]),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: editarPerfil,
-                          child: const Text('Editar perfil'),
+                  if (meu)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: editarPerfil,
+                            child: const Text('Editar perfil'),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            await AuthService.logout();
-                            if (!mounted) return;
-                            Navigator.pushNamedAndRemoveUntil(
-                                context, '/login', (route) => false);
-                          },
-                          child: const Text('Terminar sessão'),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () async {
+                              await AuthService.logout();
+                              if (!mounted) return;
+                              Navigator.pushNamedAndRemoveUntil(
+                                  context, '/login', (route) => false);
+                            },
+                            child: const Text('Terminar sessão'),
+                          ),
                         ),
+                      ],
+                    )
+                  else
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: partilhar,
+                        icon: const Icon(Icons.share),
+                        label: const Text('Partilhar'),
                       ),
-                    ],
-                  ),
+                    ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Receitas criadas',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            meu ? 'Receitas criadas' : 'Receitas',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           listaDeReceitas(receitas),
-          const SizedBox(height: 20),
-          const Text(
-            'Receitas guardadas',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          listaDeReceitas(favoritas),
+          if (meu) ...[
+            const SizedBox(height: 20),
+            const Text(
+              'Receitas guardadas',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            listaDeReceitas(favoritas),
+          ],
         ],
       ),
     );

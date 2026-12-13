@@ -146,6 +146,15 @@ static async findFavorites(id) {
     );
     return rows;
 }
+static async findPublicRecipes(id) {
+    const [rows] = await pool.query(
+        `SELECT * FROM Receitas
+         WHERE rec_id_autor = ? AND rec_visibilidade = 'Publico'
+         ORDER BY rec_data_criacao DESC`,
+        [id]
+    );
+    return rows;
+}
 }
 
 module.exports = User;
