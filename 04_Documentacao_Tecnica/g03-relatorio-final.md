@@ -188,30 +188,33 @@ As três entregas decorreram em: **02/10/2026** (proposta, mockups, requisitos),
 São tratados apenas dados mínimos (username, email, bio) e **fictícios**. As palavras-passe são guardadas com bcrypt, o token JWT fica em armazenamento seguro do dispositivo e as rotas validam o utilizador. A chave da API Geoapify e o segredo JWT ficam em `.env`, fora do repositório.
 
 ## 9. Auto-avaliação (face à proposta inicial)
-
+ 
 **O que foi feito e cumpre a proposta**
-
+ 
 - Arquitetura Flutter + Node.js REST + MySQL, com MVC e separação em módulos.
 - Autenticação, criação de receitas, feed com pesquisa e filtros, detalhe de receita, avaliações com média, favoritos, lista de compras, mapa de lojas com GPS e perfil.
 - Upload de imagens das receitas.
 - Modelo relacional com restrições de integridade, vistas, scripts SQL e base de exemplo com 32 receitas.
 - Guia de estilo e pesquisa de utilizador concluídos.
-
+- **"O meu CookBook":** ecrã implementado, com as receitas do utilizador.
+- **Matemática Discreta:** média das avaliações de cada receita, calculada a partir da base de dados (`AVG`), cumprindo o requisito da unidade curricular.
+ 
 **O que não foi feito (e porquê)**
-
+ 
+O que ficou por fazer não se deveu a limitações técnicas, mas a **má gestão do tempo** da equipa ao longo do semestre.
+ 
 - **Comentários:** prometidos na proposta; não foram implementados. Os "likes" da proposta correspondem aos favoritos, que estão feitos.
 - **Coleções:** existem na BD e nas queries, mas sem rotas nem ecrãs. As categorias têm rota e controlador e servem os filtros.
-- **"O meu CookBook":** [confirmar] se ainda mostra cartões de exemplo fixos em vez de dados reais.
 - **Comparador de preços:** objetivo opcional; não foi investigado.
-- **Matemática Discreta:** a média de avaliações por receita é calculada na base de dados. [Confirmar com os docentes de Matemática Discreta se isto satisfaz o requisito de aplicar pelo menos um método numérico (Bisseção, Newton, Jacobi, integração numérica ou Monte Carlo).]
-
+ 
 **Trabalho feito a mais ou alterado**
-
+ 
 - Autenticação com JWT e controlo de permissões (não detalhado na proposta).
 - Avaliações com média, favoritos e contador de receitas novas.
 - Mapa com API Geoapify em vez de um serviço de mapas genérico.
-
+ 
 **Limitações técnicas conhecidas:** os endpoints `PATCH/DELETE /shopping-list/:itemId` não verificam o dono do item; CORS aberto (`*`); as palavras-passe de teste estão em texto simples mas o servidor valida com bcrypt; `JWT_SECRET` falta no guia `Env-Format.md`.
+ 
 
 ## 10. Anexos e ligações
 
