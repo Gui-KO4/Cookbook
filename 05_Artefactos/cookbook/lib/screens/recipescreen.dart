@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
-import '/Models/receita.dart';
-import '/controllers/receitas.dart';
+import '../auth.dart';
+import '../Models/recipes_model.dart';
+import '../Models/recipe_ingredients_model.dart';
+import '../Models/ratings_model.dart';
+import '../Models/steps_model.dart';
+import '../Controllers/recipes_controller.dart';
+import '../Controllers/favorites_controller.dart';
+import '../Controllers/ratings_controller.dart';
+import '../Controllers/recipe_ingredients_controller.dart';
+import '../Controllers/shopping_list_controller.dart';
+import '../Controllers/steps_controller.dart';
+import '../widgets/info_card_widget.dart';
+import '../widgets/recipe_ingredient_widget.dart';
+import '../widgets/recipe_step_widget.dart';
+import '../widgets/star_rating_widget.dart';
 
 class Recipescreen extends StatefulWidget {
   const Recipescreen({super.key, required this.idReceita});
@@ -12,12 +25,233 @@ class Recipescreen extends StatefulWidget {
 }
 
 class _RecipescreenState extends State<Recipescreen> {
+  final ShoppingListController _shoppingListController =
+      ShoppingListController();
+
   late Future<Receita> _receitaFuture;
+  late Future<List<RecipeIngredient>> _ingredientsFuture;
+  late Future<List<RecipeStep>> _stepsFuture;
+
+  int? _userId;
+  bool _isFavorite = false;
+  bool _isTogglingFavorite = false;
+  bool _isAddingToShoppingList = false;
+
+  RecipeRatingsSummary _ratingsSummary = const RecipeRatingsSummary();
+  int _userRating = 0;
+  bool _isSubmittingRating = false;
 
   @override
   void initState() {
     super.initState();
     _receitaFuture = ReceitaService.fetchReceitaPorId(widget.idReceita);
+    _ingredientsFuture =
+        RecipeIngredientsController.fetchByRecipe(widget.idReceita);
+    _stepsFuture = StepsController.fetchByRecipe(widget.idReceita);
+    _loadRatingsSummary();
+    _loadUserSession();
+  }
+
+  Future<void> _loadRatingsSummary() async {
+    try {
+      final summary = await RatingsController.fetchByRecipe(widget.idReceita);
+      if (mounted) {
+        setState(() => _ratingsSummary = summary);
+      }
+    } catch (e) {
+      debugPrint('Erro ao carregar avaliações: $e');
+    }
+  }
+
+  Future<void> _loadUserSession() async {
+    final userId = await AuthService.getUserId();
+    if (!mounted) return;
+
+    setState(() => _userId = userId);
+    if (userId == null) return;
+
+    try {
+      final results = await Future.wait([
+        FavoritesController.isFavorite(userId, widget.idReceita),
+        RatingsController.fetchUserRating(widget.idReceita, userId),
+      ]);
+
+      if (!mounted) return;
+      setState(() {
+        _isFavorite = results[0] as bool;
+        _userRating = (results[1] as Rating?)?.classificacao ?? 0;
+      });
+    } catch (e) {
+      debugPrint('Erro ao carregar dados do utilizador: $e');
+    }
+  }
+
+  void _promptLogin(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: SnackBarAction(
+          label: 'Login',
+          onPressed: () => Navigator.pushNamed(context, '/login'),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onRatingSelected(int stars) async {
+    final userId = _userId;
+    if (userId == null) {
+      _promptLogin('Faça login para avaliar receitas.');
+      return;
+    }
+    if (_isSubmittingRating) return;
+
+    final previousRating = _userRating;
+    final isRemoving = stars == previousRating;
+
+    setState(() {
+      _userRating = isRemoving ? 0 : stars;
+      _isSubmittingRating = true;
+    });
+
+    final bool success;
+    if (isRemoving) {
+      success = await RatingsController.removeRating(
+        widget.idReceita,
+        userId,
+      );
+    } else {
+      final saved = await RatingsController.saveRating(
+        userId: userId,
+        recipeId: widget.idReceita,
+        classificacao: stars,
+      );
+      success = saved != null;
+    }
+
+    if (!mounted) return;
+
+    if (!success) {
+      setState(() {
+        _userRating = previousRating;
+        _isSubmittingRating = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isRemoving
+                ? 'Não foi possível remover a avaliação.'
+                : 'Não foi possível guardar a avaliação.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final updatedSummary =
+          await RatingsController.fetchByRecipe(widget.idReceita);
+      if (!mounted) return;
+      setState(() {
+        _ratingsSummary = updatedSummary;
+        _isSubmittingRating = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isSubmittingRating = false);
+      }
+    }
+  }
+
+  Future<void> _onFavoritePressed() async {
+    final userId = _userId;
+    if (userId == null) {
+      _promptLogin('Faça login para guardar favoritos.');
+      return;
+    }
+    if (_isTogglingFavorite) return;
+
+    final previous = _isFavorite;
+    setState(() {
+      _isFavorite = !previous;
+      _isTogglingFavorite = true;
+    });
+
+    final success = await FavoritesController.toggleFavorite(
+      userId: userId,
+      recipeId: widget.idReceita,
+      isCurrentlyFavorite: previous,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      if (!success) {
+        _isFavorite = previous;
+      }
+      _isTogglingFavorite = false;
+    });
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível atualizar os favoritos.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onAddAllToShoppingList() async {
+    final userId = _userId;
+    if (userId == null) {
+      _promptLogin('Faça login para usar a lista de compras.');
+      return;
+    }
+    if (_isAddingToShoppingList) return;
+
+    setState(() => _isAddingToShoppingList = true);
+
+    try {
+      final ingredients = await _ingredientsFuture;
+      if (!mounted) return;
+
+      if (ingredients.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Nenhum ingrediente para adicionar.'),
+          ),
+        );
+        return;
+      }
+
+      final success = await _shoppingListController.addRecipeIngredients(
+        userId: userId,
+        ingredients: ingredients,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            success
+                ? 'Ingredientes adicionados à lista de compras!'
+                : 'Alguns ingredientes não puderam ser adicionados.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Erro ao adicionar ingredientes à lista de compras.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isAddingToShoppingList = false);
+      }
+    }
   }
 
   @override
@@ -66,274 +300,311 @@ class _RecipescreenState extends State<Recipescreen> {
 
           final receita = snapshot.data!;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
-                child: Text(
-                  receita.titulo,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F382C),
-                    letterSpacing: -0.5,
+          return SingleChildScrollView(
+            padding: EdgeInsets.only(
+              bottom: 24.0 + MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 6.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          receita.titulo,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F382C),
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        onPressed:
+                            _isTogglingFavorite ? null : _onFavoritePressed,
+                        tooltip: _isFavorite
+                            ? 'Remover dos favoritos'
+                            : 'Adicionar aos favoritos',
+                        icon: Icon(
+                          _isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: _isFavorite
+                              ? const Color(0xFFD34E36)
+                              : const Color(0xFF0F382C),
+                          size: 26,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              if (receita.foto.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16.0),
-                    child: Image.network(
-                      receita.foto,
-                      height: 180,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
+                if (receita.foto.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 8.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16.0),
+                      child: Image.network(
+                        receita.foto,
                         height: 180,
                         width: double.infinity,
-                        color: const Color(0xFFE8F2EC),
-                        child: const Icon(
-                          Icons.broken_image,
-                          size: 80,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          height: 180,
+                          width: double.infinity,
+                          color: const Color(0xFFE8F2EC),
+                          child: const Icon(
+                            Icons.broken_image,
+                            size: 80,
+                            color: Color(0xFF0F382C),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (receita.descricao.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 6.0),
+                    child: Text(
+                      receita.descricao,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF5C6B64),
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 8.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: InfoCard(
+                          icon: Icons.timer_outlined,
+                          value: '${receita.tempoPreparacao} min',
+                          label: 'Preparação',
+                        ),
+                      ),
+                      if (receita.tempoForno > 0) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: InfoCard(
+                            icon: Icons.local_fire_department_outlined,
+                            value: '${receita.tempoForno} min',
+                            label: 'Forno',
+                          ),
+                        ),
+                      ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: InfoCard(
+                          icon: Icons.bar_chart,
+                          value: receita.dificuldade,
+                          label: 'Dificuldade',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: InfoCard(
+                          icon: Icons.person_outline,
+                          value: receita.autorUsername,
+                          label: 'Autor',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 6.0),
+                  child: StarRatingWidget(
+                    userRating: _userRating,
+                    averageRating: _ratingsSummary.media,
+                    totalRatings: _ratingsSummary.total,
+                    isLoading: _isSubmittingRating,
+                    onRate: _onRatingSelected,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                      left: 20.0, right: 20.0, top: 12.0, bottom: 4.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Ingredientes',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
                           color: Color(0xFF0F382C),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
-                child: Text(
-                  receita.descricao,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF5C6B64),
-                    height: 1.4,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(color: const Color(0xFFE2E8E4)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.timer_outlined,
-                              size: 20,
-                              color: Color(0xFF0F382C),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${receita.tempoPreparacao} min',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1A2521),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(color: const Color(0xFFE2E8E4)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.bar_chart,
-                              size: 20,
-                              color: Color(0xFF0F382C),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              receita.dificuldade,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1A2521),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(color: const Color(0xFFE2E8E4)),
-                        ),
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Autor',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF5C6B64),
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'User',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF1A2521),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(left: 20.0, right: 20.0, top: 8.0, bottom: 4.0),
-                child: Text(
-                  'Ingredientes',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F382C),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
-                  itemCount: receita.ingredientes.length,
-                  itemBuilder: (context, index) {
-                    final ingrediente = receita.ingredientes[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8.0),
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12.0),
-                        border: Border.all(color: const Color(0xFFE2E8E4)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              ingrediente.name,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF1A2521),
-                              ),
-                            ),
+                      ElevatedButton.icon(
+                        onPressed: _isAddingToShoppingList
+                            ? null
+                            : _onAddAllToShoppingList,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0F382C),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0x990F382C),
+                          disabledForegroundColor: Colors.white,
+                          elevation: 2,
+                          shadowColor: const Color(0x4D0F382C),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE8F2EC),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              ingrediente.quantity.toString(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F382C),
-                              ),
-                            ),
+                        ),
+                        icon: _isAddingToShoppingList
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.add_shopping_cart, size: 16),
+                        label: Text(
+                          _isAddingToShoppingList
+                              ? 'A adicionar...'
+                              : 'Adicionar à lista',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                FutureBuilder<List<RecipeIngredient>>(
+                  future: _ingredientsFuture,
+                  builder: (context, ingSnapshot) {
+                    if (ingSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20.0),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF0F382C),
+                          ),
+                        ),
+                      );
+                    } else if (ingSnapshot.hasError) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 12.0),
+                        child: Text(
+                          'Erro ao carregar ingredientes.',
+                          style: TextStyle(color: Colors.redAccent),
+                        ),
+                      );
+                    }
+
+                    final ingredientes = ingSnapshot.data ?? [];
+                    if (ingredientes.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 12.0),
+                        child: Text(
+                          'Nenhum ingrediente listado.',
+                          style: TextStyle(color: Color(0xFF5C6B64)),
+                        ),
+                      );
+                    }
+
+                    return ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 220),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        primary: false,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 6.0),
+                        itemCount: ingredientes.length,
+                        itemBuilder: (context, index) {
+                          return RecipeIngredientWidget(
+                            ingredient: ingredientes[index],
+                          );
+                        },
                       ),
                     );
                   },
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(left: 20.0, right: 20.0, top: 8.0, bottom: 4.0),
-                child: Text(
-                  'Passos',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F382C),
+                const Padding(
+                  padding: EdgeInsets.only(
+                      left: 20.0, right: 20.0, top: 12.0, bottom: 4.0),
+                  child: Text(
+                    'Passos',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F382C),
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0),
-                  itemCount: receita.passos.length,
-                  itemBuilder: (context, index) {
-                    final passo = receita.passos[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8.0),
-                      padding: const EdgeInsets.all(12.0),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12.0),
-                        border: Border.all(color: const Color(0xFFE2E8E4)),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 24,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF0F382C),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              "${index + 1}",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
+                FutureBuilder<List<RecipeStep>>(
+                  future: _stepsFuture,
+                  builder: (context, stepSnapshot) {
+                    if (stepSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20.0),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF0F382C),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              passo,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF1A2521),
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      );
+                    } else if (stepSnapshot.hasError) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 12.0),
+                        child: Text(
+                          'Erro ao carregar passos.',
+                          style: TextStyle(color: Colors.redAccent),
+                        ),
+                      );
+                    }
+
+                    final passos = stepSnapshot.data ?? [];
+                    if (passos.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 12.0),
+                        child: Text(
+                          'Nenhum passo listado.',
+                          style: TextStyle(color: Color(0xFF5C6B64)),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20.0, vertical: 6.0),
+                      itemCount: passos.length,
+                      itemBuilder: (context, index) {
+                        return RecipeStepWidget(
+                          step: passos[index],
+                        );
+                      },
                     );
                   },
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
