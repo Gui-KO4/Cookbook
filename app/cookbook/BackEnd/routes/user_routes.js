@@ -1,0 +1,63 @@
+const express = require('express');
+const router = express.Router();
+const User = require('../models/user_model');
+const jwt = require('jsonwebtoken');
+const auth = require('../middleware/auth');
+
+// Register a new user
+router.post('/register', async (req, res) => {
+    try {
+        const { username, email, password, foto, bio } = req.body;
+
+        if (!username || !email || !password) {
+            return res.status(400).json({
+                msg: 'Por favor escreva um username, palavra-passe e email'
+            });
+        }
+
+        const exists = await User.checkExistence(username.trim(), email.trim());
+        if (exists) {
+            return res.status(409).json({ msg: 'O user já existe' });
+        }
+
+        const user = new User(null, username, password, email, foto, bio);
+        const result = await user.register();
+        res.status(result.status).json(result.result);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Registo falhou', error: err.message });
+    }
+});
+
+// Login a user
+router.post('/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+        const user = new User(null, username, password, null);
+        const result = await user.login();
+
+        if (result.status === 200) {
+            const token = jwt.sign(
+                {
+                    userId: result.result.user.uti_id_utilizador,
+                    username: result.result.user.uti_username,
+                    isAdmin: result.result.user.uti_admin_check
+                },
+                process.env.JWT_SECRET,
+                { expiresIn: '1d' }
+            );
+            return res.status(200).json({
+                msg: result.result.msg,
+                user: result.result.user,
+                token
+            });
+        }
+
+        res.status(result.status).json(result.result);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ msg: 'Login falhou', error: err.message });
+    }
+});
+
+module.exports = router;

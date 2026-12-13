@@ -19,11 +19,22 @@ app.use(express.json());
 const ingredientRoutes = require('./routes/ingredients_routes');
 const shoppingRoutes = require('./routes/shopping_list_routes');
 const recipeRoutes = require('./routes/recipe_route');
+const favoriteRoutes = require('./routes/favorites_routes');
+const recipeIngredientsRoutes = require('./routes/recipe_ingredients_routes');
+const stepsRoutes = require('./routes/steps_routes');
+const ratingsRoutes = require('./routes/ratings_routes');
+const userRoutes = require('./routes/user_routes');
 
 // API Endpoints
 app.use('/api/ingredients', ingredientRoutes);
 app.use('/api/shopping-list', shoppingRoutes);
 app.use('/api/recipes', recipeRoutes);
+app.use('/api/favorites', favoriteRoutes);
+app.use('/api/recipe-ingredients', recipeIngredientsRoutes);
+app.use('/api/steps', stepsRoutes);
+app.use('/api/ratings', ratingsRoutes);
+app.use('/api/users', userRoutes);
+
 
 // Start server only if DB connection succeeds
 async function startServer() {

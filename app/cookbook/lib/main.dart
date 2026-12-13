@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cookbook/auth.dart';
 
 // Import Pages
 import 'package:cookbook/screens/feed.dart';
@@ -10,10 +11,16 @@ import 'package:cookbook/screens/createrecipe.dart';
 import 'package:cookbook/screens/mycookbookscreen.dart';
 import 'package:cookbook/widgets/navbar.dart';
 
-void main() => runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final bool isLoggedIn = await AuthService.isLoggedIn();
+  runApp(MyApp(isLoggedIn: isLoggedIn));
+}
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.isLoggedIn});
+
+  final bool isLoggedIn;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,17 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         fontFamily: 'poppins',
       ),
-      initialRoute: '/',
+      initialRoute: isLoggedIn ? '/' : '/login',
+      onGenerateInitialRoutes: (initialRoute) {
+        if (initialRoute == '/login') {
+          return [
+            MaterialPageRoute(builder: (_) => const LoginPage()),
+          ];
+        }
+        return [
+          MaterialPageRoute(builder: (_) => const PaginaPrincipal()),
+        ];
+      },
       routes: {
         '/': (context) => const PaginaPrincipal(),
         '/register': (context) => const RegisterPage(),

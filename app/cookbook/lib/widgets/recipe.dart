@@ -8,6 +8,7 @@ class RecipeCard extends StatelessWidget {
   final String imgurl;
   final int time;
   final String dificuldade;
+  final String autorUsername;
 
   const RecipeCard({
     super.key,
@@ -17,6 +18,7 @@ class RecipeCard extends StatelessWidget {
     required this.imgurl,
     required this.time,
     required this.dificuldade,
+    this.autorUsername = 'User',
   });
 
   @override
@@ -166,8 +168,8 @@ class RecipeCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Row(
-                      children: const [
-                        CircleAvatar(
+                      children: [
+                        const CircleAvatar(
                           radius: 14,
                           backgroundColor: Color(0xFF0F382C),
                           child: Icon(
@@ -176,18 +178,20 @@ class RecipeCard extends StatelessWidget {
                             color: Colors.white,
                           ),
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            "User",
-                            style: TextStyle(
+                            autorUsername,
+                            style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF1A2521),
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Icon(
+                        const Icon(
                           Icons.chevron_right,
                           size: 18,
                           color: Color(0xFF5C6B64),

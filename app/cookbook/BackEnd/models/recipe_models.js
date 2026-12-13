@@ -22,12 +22,15 @@ class Recipe {
     }
 
     static async getById(recipeId) {
-        const [recipes] = await pool.query('SELECT * FROM Receitas WHERE rec_id_receita = ?', [recipeId]);
+        const [recipes] = await pool.query(
+            'SELECT * FROM vw_receitas_com_autor WHERE rec_id_receita = ?',
+            [recipeId]
+        );
         return recipes[0] || null;
     }
 
     static async getAllPublicWithUsername(){
-        const [recipes] = await pool.query("SELECT * FROM vw_receitas_com_autor WHERE r.rec_visibilidade = 'Public'");
+        const [recipes] = await pool.query("SELECT * FROM vw_receitas_com_autor WHERE rec_visibilidade = 'Publico'");
         return recipes;
 
     }

@@ -12,11 +12,13 @@ class FeedScreen extends StatefulWidget {
 
 class _FeedScreenState extends State<FeedScreen> {
   late Future<List<Receita>> _receitasFuture;
+  late Future<int> _newRecipesCountFuture;
 
   @override
   void initState() {
     super.initState();
     _receitasFuture = ReceitaService.fetchReceitas();
+    _newRecipesCountFuture = ReceitaService.fetchNewRecipesCount();
   }
 
   @override
@@ -33,7 +35,7 @@ class _FeedScreenState extends State<FeedScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Today's Kitchen Feed",
+                      "Cardápio para hoje",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 24,
@@ -44,7 +46,7 @@ class _FeedScreenState extends State<FeedScreen> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      "Fresh artisanal recipes tailored for you",
+                      "O que é que vamos cozinhar hoje?",
                       style: TextStyle(
                         fontSize: 13,
                         color: Color(0xFF5C6B64),
@@ -55,18 +57,40 @@ class _FeedScreenState extends State<FeedScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              ElevatedButton.icon(
-                onPressed: () {},
-                label: const Text("24 New"),
-                icon: const Icon(Icons.auto_awesome, size: 16),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFBAEED9),
-                  foregroundColor: const Color(0xFF0F382C),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
+              FutureBuilder<int>(
+                future: _newRecipesCountFuture,
+                builder: (context, snapshot) {
+                  final count = snapshot.data ?? 0;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFBAEED9),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: Color(0xFF0F382C),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '$count Novas',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF0F382C),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -118,6 +142,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       imgurl: receita.foto,
                       time: receita.tempoPreparacao,
                       dificuldade: receita.dificuldade,
+                      autorUsername: receita.autorUsername,
                     ),
                   );
                 },

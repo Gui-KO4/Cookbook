@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../Models/recipe_ingredients_model.dart';
 import '../Models/shopping_list_model.dart';
 
 class ShoppingListController {
@@ -48,6 +49,29 @@ class ShoppingListController {
       debugPrint('Failed to add/update item: $e');
       return false;
     }
+  }
+
+Future<bool> addRecipeIngredients({
+    required int userId,
+    required List<RecipeIngredient> ingredients,
+  }) async {
+    if (ingredients.isEmpty) return false;
+
+    bool allSucceeded = true;
+    for (final ingredient in ingredients) {
+      if (ingredient.idIngrediente <= 0) {
+        continue;
+      }
+      final success = await addOrUpdateItem(
+        userId: userId,
+        ingredientId: ingredient.idIngrediente,
+        quantity: 1.0,
+      );
+      if (!success) {
+        allSucceeded = false;
+      }
+    }
+    return allSucceeded;
   }
 
   Future<bool> updateItemQuantity(int itemId, double quantity) async {
