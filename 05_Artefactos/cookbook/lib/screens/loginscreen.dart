@@ -184,14 +184,14 @@ class LoginForm extends State<LoginPage> {
                                       final body = jsonDecode(response.body);
 
                                       if (response.statusCode == 200) {
-                                        await AuthService.saveToken(
-                                          body['token']
-                                          );
-                                          print('token guardado: ${await AuthService.getToken()}');
-                                        Navigator.pushReplacementNamed(
-                                          context,
-                                          '/',
-                                        );
+  await AuthService.saveSession(
+    token: body['token'],
+    userId: body['user']['uti_id_utilizador'],
+    username: body['user']['uti_username'],
+    isAdmin: body['user']['uti_admin_check'] ?? false,
+  );
+  if (!context.mounted) return;
+  Navigator.pushReplacementNamed(context, '/');
                                       } else {
                                         ScaffoldMessenger.of(
                                           context,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '/Models/receita.dart';
+import 'package:cookbook/Models/recipes_model.dart';
 import '/widgets/recipe.dart';
-import '/controllers/receitas.dart';
+import 'package:cookbook/controllers/recipes_controller.dart';
 
 class FeedScreen extends StatefulWidget {
   const FeedScreen({super.key});

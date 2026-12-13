@@ -1,5 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
+import 'package:cookbook/auth.dart';
 import 'package:cookbook/widgets/recipecard.dart';
+import 'package:cookbook/Models/recipes_model.dart';
+import 'package:cookbook/Controllers/recipes_controller.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -9,84 +14,136 @@ class ProfilePage extends StatefulWidget {
 }
 
 class ProfileState extends State<ProfilePage> {
-  Color verde = const Color.fromARGB(255, 27, 79, 64);
+  String username = '...';
+  String bio = '';
+  int criadas = 0;
+  int guardadas = 0;
+  List<Receita> receitas = [];
 
-  //Depois meter com as cenas do server somehow
-  String username = 'Leorio';
-  String bio = 'Yurr listen man';
-  int criadas = 1000;
-  int guardadas = -7;
+  @override
+  void initState() {
+    super.initState();
+    loadUser();
+    loadRecipes();
+  }
 
-  List<Map<String, String>> receitas = [
-    {'titulo': 'Morena Cremosa', 'tempo': '25 min', 'categoria': 'Morena','foto': 'https://dragonball.guru/wp-content/uploads/2021/03/goku-profile-e1616173641804-400x400.png'},
-    {'titulo': 'Bife da Vazia', 'tempo': '50 min', 'categoria': 'Carnes','foto':'https://dragonball.guru/wp-content/uploads/2021/03/goku-profile-e1616173641804-400x400.png'},
-    {'titulo': 'Petit Gateau', 'tempo': '25 min', 'categoria': 'Sobremesas','foto':'https://dragonball.guru/wp-content/uploads/2021/03/goku-profile-e1616173641804-400x400.png'},
-    {'titulo': 'Pizza da morte', 'tempo': '45 min', 'categoria': 'Pizzas','foto':'https://dragonball.guru/wp-content/uploads/2021/03/goku-profile-e1616173641804-400x400.png'},
-    {'titulo': 'Picha na brasa', 'tempo': '3 h', 'categoria': 'Carnes','foto':'https://dragonball.guru/wp-content/uploads/2021/03/goku-profile-e1616173641804-400x400.png'},
-  ];
+  Future<void> loadUser() async {
+    final token = await AuthService.getToken();
+    if (token == null) return;
+
+    final response = await get(
+      Uri.parse('http://localhost:3000/api/users/me'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode == 200) {
+      final dados = jsonDecode(response.body);
+      setState(() {
+        username = dados['uti_username'];
+        bio = dados['uti_bio'] ?? 'Sem bio';
+      });
+    }
+  }
+
+  Future<void> loadRecipes() async {
+    final id = await AuthService.getUserId();
+    if (id == null) return;
+
+    final lista = await ReceitaService.fetchReceitasPorUser(id);
+    setState(() {
+      receitas = lista;
+      criadas = lista.length;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Cookbook'), centerTitle: true,actions: [IconButton(icon:Icon(Icons.arrow_back),onPressed: () => Navigator.pushNamed(context, '/'))],),
+      backgroundColor: const Color(0xFFEEF1EA),
+      appBar: AppBar(
+        title: const Text('Perfil'),
+        backgroundColor: const Color(0xFFEEF1EA),
+        elevation: 0,
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         children: [
           Card(
+            elevation: 4,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
                   CircleAvatar(
-                    radius: 50,
-                    backgroundColor: verde,
+                    radius: 40,
+                    backgroundColor: const Color.fromRGBO(27, 79, 64, 1),
                     child: Text(
-                      username[0].toUpperCase(),
-                      style: const TextStyle(fontSize: 40, color: Colors.white),
+                      username.isEmpty ? '?' : username[0].toUpperCase(),
+                      style: const TextStyle(fontSize: 32, color: Colors.white),
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    username,
+                    '@$username',
                     style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.bold),
+                        fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  Text('@$username'),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   Text(bio, textAlign: TextAlign.center),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Text('$criadas criadas'),
-                      Text('$guardadas guardadas'),
+                      Column(children: [
+                        Text('$criadas',
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        const Text('Criadas'),
+                      ]),
+                      Column(children: [
+                        Text('$guardadas',
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        const Text('Guardadas'),
+                      ]),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: verde,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {},
-                    child: const Text('Editar perfil'),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          child: const Text('Editar perfil'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () async {
+                            await AuthService.logout();
+                            if (!mounted) return;
+                            Navigator.pushNamedAndRemoveUntil(
+                                context, '/login', (route) => false);
+                          },
+                          child: const Text('Terminar sessão'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
-
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           const Text(
             'Receitas criadas',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 12),
-
-          // Lista de receitas
+          const SizedBox(height: 8),
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -94,10 +151,10 @@ class ProfileState extends State<ProfilePage> {
             itemBuilder: (context, index) {
               final r = receitas[index];
               return RecipeCard(
-                titulo: r['titulo']!,
-                tempo: r['tempo']!,
-                categoria: r['categoria']!,
-                foto: r['foto']!,
+                titulo: r.titulo,
+                tempo: '${r.tempoPreparacao + r.tempoForno} min',
+                categoria: r.dificuldade,
+                foto: r.foto.isEmpty ? null : r.foto,
               );
             },
           ),
@@ -106,4 +163,3 @@ class ProfileState extends State<ProfilePage> {
     );
   }
 }
-void main() => runApp(const MaterialApp(home: ProfilePage()));

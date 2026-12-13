@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '/Models/receita.dart';
-import '/controllers/receitas.dart';
+import 'package:cookbook/Models/recipes_model.dart';
+import 'package:cookbook/controllers/recipes_controller.dart';
 
 class Recipescreen extends StatefulWidget {
   const Recipescreen({super.key, required this.idReceita});

@@ -9,6 +9,8 @@ import 'package:cookbook/screens/registerscreen.dart';
 import 'package:cookbook/screens/createrecipe.dart';
 import 'package:cookbook/screens/mycookbookscreen.dart';
 import 'package:cookbook/widgets/navbar.dart';
+import 'package:cookbook/auth.dart';
+import 'package:cookbook/screens/profilepage.dart';
 
 void main() => runApp(const MyApp());
 
@@ -20,16 +22,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'CookBook',
-      theme: ThemeData(
-        fontFamily: 'poppins',
-      ),
+      theme: ThemeData(fontFamily: 'poppins'),
       initialRoute: '/',
       routes: {
         '/': (context) => const PaginaPrincipal(),
         '/register': (context) => const RegisterPage(),
         '/login': (context) => const LoginPage(),
         '/createRecipeIng': (context) => const CreateRecipeScreen(),
-        //'/profile': (context) => const ProfilePage(),
+        '/profile': (context) => const ProfilePage(),
       },
     );
   }
@@ -87,7 +87,15 @@ class _PaginaPrincipalState extends State<PaginaPrincipal> {
               backgroundColor: const Color(0xFF1B4D3E),
               child: IconButton(
                 padding: EdgeInsets.zero,
-                onPressed: () => Navigator.pushNamed(context, '/login'),
+                onPressed: () async {
+                  final token = await AuthService.getToken();
+                  if (!mounted) return;
+                  if (token != null) {
+                    Navigator.pushNamed(context, '/profile');
+                  } else {
+                    Navigator.pushNamed(context, '/login');
+                  }
+                },
                 icon: const Icon(
                   Icons.person_outline,
                   color: Colors.white,
