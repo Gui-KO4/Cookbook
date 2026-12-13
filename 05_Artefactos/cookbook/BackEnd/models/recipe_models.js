@@ -89,20 +89,6 @@ class Recipe {
         const [result] = await pool.query('DELETE FROM Receitas WHERE rec_id_receita = ?', [recipeId]);
         return result.affectedRows > 0;
     }
-    
-
-    static async getAllByUserWithRating(userId) {
-    const [recipes] = await pool.query(
-        `SELECT r.*,
-            (SELECT ROUND(AVG(a.ava_classificacao), 1)
-             FROM Avaliacoes a
-             WHERE a.ava_id_receita = r.rec_id_receita) AS media
-         FROM Receitas r
-         WHERE r.rec_id_autor = ?`,
-        [userId]
-    );
-    return recipes;
-}
 }
 
 module.exports = Recipe;

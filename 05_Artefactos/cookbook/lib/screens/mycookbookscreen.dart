@@ -1,8 +1,5 @@
-import 'package:cookbook/Controllers/favorites_controller.dart';
-import 'package:cookbook/Controllers/recipes_controller.dart';
-import 'package:cookbook/Models/recipes_model.dart';
-import 'package:cookbook/widgets/mcb_listwidget.dart';
 import 'package:flutter/material.dart';
+import '/widgets/saved_recipe_card.dart';
 
 class MyCookbookScreen extends StatefulWidget {
   const MyCookbookScreen({super.key});
@@ -13,52 +10,6 @@ class MyCookbookScreen extends StatefulWidget {
 
 class _MyCookbookScreenState extends State<MyCookbookScreen> {
   int indiceAtual = 0;
-  static const int userId = 1;
-
-  late Future<List<Receita>> _criadasFuture;
-  late Future<List<Receita>> _guardadasFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _criadasFuture = ReceitaService.fetchReceitasPorUserComRating(userId);
-    _guardadasFuture = FavoritesController.fetchSavedRecipes(userId);
-  }
-
-  void recarregar() {
-    setState(() {
-      _criadasFuture = ReceitaService.fetchReceitasPorUserComRating(userId);
-    });
-  }
-
-  Future<void> alterarVisibilidade(Receita receita) async {
-    final novo = receita.visibilidade == 'Privado' ? 'Publico' : 'Privado';
-    final ok = await ReceitaService.updateVisibility(receita.id, novo);
-    if (!mounted) return;
-
-    if (ok) {
-      recarregar();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Não foi possível alterar a visibilidade'),
-        ),
-      );
-    }
-  }
-
-  Future<void> apagarReceita(Receita receita) async {
-    final ok = await ReceitaService.deleteRecipe(receita.id);
-    if (!mounted) return;
-
-    if (ok) {
-      recarregar();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível apagar a receita')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +25,7 @@ class _MyCookbookScreenState extends State<MyCookbookScreen> {
                 'Meu CookBook',
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
               ),
+              const Card(),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0A3828),
@@ -89,9 +41,7 @@ class _MyCookbookScreenState extends State<MyCookbookScreen> {
                   }
                 },
                 child: Icon(
-                  indiceAtual == 0
-                      ? Icons.add_outlined
-                      : Icons.explore_outlined,
+                  indiceAtual == 0 ? Icons.add_outlined : Icons.explore_outlined,
                 ),
               ),
             ],
@@ -128,7 +78,7 @@ class _MyCookbookScreenState extends State<MyCookbookScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: indiceAtual == 1
                         ? const Color(0xFF0A3828)
-                        : const Color.fromARGB(255, 255, 255, 255),
+                        : Colors.green[200],
                     foregroundColor: indiceAtual == 1
                         ? Colors.white
                         : Colors.black,
@@ -143,12 +93,43 @@ class _MyCookbookScreenState extends State<MyCookbookScreen> {
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: McbListwidget(
-              future: indiceAtual == 0 ? _criadasFuture : _guardadasFuture,
-              mostrarMenu: indiceAtual == 0,
-              onToggleVisibilidade: alterarVisibilidade,
-              onApagar: apagarReceita,
-            ),
+            child: indiceAtual == 0
+                ? ListView(
+                    children: const [
+                      SavedRecipeCard(
+                        nome: 'Receita criada1',
+                        descricao: 'texto',
+                        tempo: 20,
+                        rating: 0,
+                        imgurl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7hauW4vMNzNtwh_iBAhpEvFrAzm7tFtXGSkQbh3-QwA&s=10',
+                      ),
+                      SavedRecipeCard(
+                        nome: 'Receita criada2',
+                        descricao: 'texto',
+                        tempo: 5,
+                        rating: 10,
+                        imgurl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQs3JjeE2Eaha9Wg0-KT6-aOduwY9hIJZLGrjLU_n8rPQ&s=10',
+                      ),
+                    ],
+                  )
+                : ListView(
+                    children: const [
+                      SavedRecipeCard(
+                        nome: 'Receita roubada1',
+                        descricao: 'texto',
+                        tempo: 20,
+                        rating: 0,
+                        imgurl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7hauW4vMNzNtwh_iBAhpEvFrAzm7tFtXGSkQbh3-QwA&s=10',
+                      ),
+                      SavedRecipeCard(
+                        nome: 'Receita roubada2',
+                        descricao: 'texto',
+                        tempo: 5,
+                        rating: 10,
+                        imgurl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQs3JjeE2Eaha9Wg0-KT6-aOduwY9hIJZLGrjLU_n8rPQ&s=10',
+                      ),
+                    ],
+                  ),
           ),
         ],
       ),

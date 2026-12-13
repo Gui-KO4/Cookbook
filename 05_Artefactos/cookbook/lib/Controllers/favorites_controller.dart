@@ -1,10 +1,8 @@
 import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
+import '../auth.dart';
 import '../Models/favorites_model.dart';
-import '../Models/recipes_model.dart';
 
 class FavoritesController {
   static String get baseUrl {
@@ -16,17 +14,16 @@ class FavoritesController {
 
   static Future<List<Favorite>> fetchFavoritesByUser(int userId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/$userId'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/$userId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final List<dynamic> body = jsonDecode(response.body);
         return body
-            .map(
-              (item) => Favorite.fromJson(
-                item as Map<String, dynamic>,
-                userId: userId,
-              ),
-            )
+            .map((item) =>
+                Favorite.fromJson(item as Map<String, dynamic>, userId: userId))
             .toList();
       } else {
         throw Exception('Erro ao carregar favoritos: ${response.statusCode}');
@@ -38,7 +35,10 @@ class FavoritesController {
 
   static Future<bool> isFavorite(int userId, int recipeId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/$userId/$recipeId'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/$userId/$recipeId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> body = jsonDecode(response.body);
@@ -51,24 +51,12 @@ class FavoritesController {
     }
   }
 
-  static Future<List<Receita>> fetchSavedRecipes(userId) async {
-    final favorites = await fetchFavoritesByUser(userId);
-    final List<Receita> recipes = [];
-    for (final fav in favorites) {
-      if (fav.receita != null) {
-        recipes.add(fav.receita!);
-      }
-    }
-    return recipes;
-  }
-
   static Future<bool> addFavorite(int userId, int recipeId) async {
     try {
-      final favorite = Favorite(idUtilizador: userId, idReceita: recipeId);
       final response = await http.post(
         Uri.parse(baseUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(favorite.toJson()),
+        headers: await AuthService.getAuthHeaders(),
+        body: jsonEncode({'fav_id_receita': recipeId}),
       );
       return response.statusCode == 201 || response.statusCode == 409;
     } catch (e) {
@@ -81,6 +69,7 @@ class FavoritesController {
     try {
       final response = await http.delete(
         Uri.parse('$baseUrl/$userId/$recipeId'),
+        headers: await AuthService.getAuthHeaders(),
       );
       return response.statusCode == 200;
     } catch (e) {
@@ -97,31 +86,5 @@ class FavoritesController {
     return isCurrentlyFavorite
         ? removeFavorite(userId, recipeId)
         : addFavorite(userId, recipeId);
-  }
-
-  static Future<List<Favorite>> fetchFavoritesByUserWithRating(
-    int userId,
-  ) async {
-    try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/with-rating/$userId'),
-      );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> body = jsonDecode(response.body);
-        return body
-            .map(
-              (item) => Favorite.fromJson(
-                item as Map<String, dynamic>,
-                userId: userId,
-              ),
-            )
-            .toList();
-      } else {
-        throw Exception('Erro ao carregar favoritos: ${response.statusCode}');
-      }
-    } catch (e) {
-      throw Exception('Falha ao ligar ao servidor: $e');
-    }
   }
 }

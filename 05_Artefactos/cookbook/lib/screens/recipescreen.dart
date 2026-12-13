@@ -4,16 +4,17 @@ import '../Models/recipes_model.dart';
 import '../Models/recipe_ingredients_model.dart';
 import '../Models/ratings_model.dart';
 import '../Models/steps_model.dart';
-import '../Controllers/recipes_controller.dart';
-import '../Controllers/favorites_controller.dart';
-import '../Controllers/ratings_controller.dart';
-import '../Controllers/recipe_ingredients_controller.dart';
-import '../Controllers/shopping_list_controller.dart';
-import '../Controllers/steps_controller.dart';
+import '../controllers/recipes_controller.dart';
+import '../controllers/favorites_controller.dart';
+import '../controllers/ratings_controller.dart';
+import '../controllers/recipe_ingredients_controller.dart';
+import '../controllers/shopping_list_controller.dart';
+import '../controllers/steps_controller.dart';
 import '../widgets/info_card_widget.dart';
 import '../widgets/recipe_ingredient_widget.dart';
 import '../widgets/recipe_step_widget.dart';
 import '../widgets/star_rating_widget.dart';
+import 'profilepagescreen.dart';
 
 class Recipescreen extends StatefulWidget {
   const Recipescreen({super.key, required this.idReceita});
@@ -28,9 +29,9 @@ class _RecipescreenState extends State<Recipescreen> {
   final ShoppingListController _shoppingListController =
       ShoppingListController();
 
-  late Future<Receita> _receitaFuture;
-  late Future<List<RecipeIngredient>> _ingredientsFuture;
-  late Future<List<RecipeStep>> _stepsFuture;
+  late final Future<Receita> _receitaFuture;
+  late final Future<List<RecipeIngredient>> _ingredientsFuture;
+  late final Future<List<RecipeStep>> _stepsFuture;
 
   int? _userId;
   bool _isFavorite = false;
@@ -67,7 +68,7 @@ class _RecipescreenState extends State<Recipescreen> {
     final userId = await AuthService.getUserId();
     if (!mounted) return;
 
-    setState(() => _userId = userId);
+    _userId = userId;
     if (userId == null) return;
 
     try {
@@ -86,13 +87,13 @@ class _RecipescreenState extends State<Recipescreen> {
     }
   }
 
-  void _promptLogin(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        action: SnackBarAction(
-          label: 'Login',
-          onPressed: () => Navigator.pushNamed(context, '/login'),
+  void _openAuthorProfile(int authorId) {
+    final isOwnProfile = _userId != null && authorId == _userId;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProfilePage(
+          userId: isOwnProfile ? null : authorId,
         ),
       ),
     );
@@ -100,11 +101,7 @@ class _RecipescreenState extends State<Recipescreen> {
 
   Future<void> _onRatingSelected(int stars) async {
     final userId = _userId;
-    if (userId == null) {
-      _promptLogin('Faça login para avaliar receitas.');
-      return;
-    }
-    if (_isSubmittingRating) return;
+    if (userId == null || _isSubmittingRating) return;
 
     final previousRating = _userRating;
     final isRemoving = stars == previousRating;
@@ -165,11 +162,7 @@ class _RecipescreenState extends State<Recipescreen> {
 
   Future<void> _onFavoritePressed() async {
     final userId = _userId;
-    if (userId == null) {
-      _promptLogin('Faça login para guardar favoritos.');
-      return;
-    }
-    if (_isTogglingFavorite) return;
+    if (userId == null || _isTogglingFavorite) return;
 
     final previous = _isFavorite;
     setState(() {
@@ -203,11 +196,7 @@ class _RecipescreenState extends State<Recipescreen> {
 
   Future<void> _onAddAllToShoppingList() async {
     final userId = _userId;
-    if (userId == null) {
-      _promptLogin('Faça login para usar a lista de compras.');
-      return;
-    }
-    if (_isAddingToShoppingList) return;
+    if (userId == null || _isAddingToShoppingList) return;
 
     setState(() => _isAddingToShoppingList = true);
 
@@ -416,6 +405,7 @@ class _RecipescreenState extends State<Recipescreen> {
                           icon: Icons.person_outline,
                           value: receita.autorUsername,
                           label: 'Autor',
+                          onTap: () => _openAuthorProfile(receita.idAutor),
                         ),
                       ),
                     ],

@@ -36,23 +36,6 @@ class Favorite {
         );
         return result.affectedRows > 0;
     }
-
-    static async getByUserWithRating(userId) {
-        const [favorites] = await pool.query(
-            `SELECT v.*, f.fav_data_added,
-                (SELECT ROUND(AVG(a.ava_classificacao), 1)
-                 FROM Avaliacoes a
-                 WHERE a.ava_id_receita = v.rec_id_receita) AS media
-         FROM Favoritos f
-         INNER JOIN vw_receitas_com_autor v ON f.fav_id_receita = v.rec_id_receita
-         WHERE f.fav_id_utilizador = ?
-         ORDER BY f.fav_data_added DESC`,
-            [userId]
-        );
-        return favorites;
-    }
-
-    
 }
 
 module.exports = Favorite;

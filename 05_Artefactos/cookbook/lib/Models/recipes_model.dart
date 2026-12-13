@@ -1,5 +1,3 @@
-import 'ingredients_model.dart';
-
 class Receita {
   final int id;
   final int idAutor;
@@ -12,10 +10,6 @@ class Receita {
   final String visibilidade;
   final String foto;
   final DateTime dataCriacao;
-  final double media; // NEW 1/3: the field
-
-  final List<Ingrediente> ingredientes;
-  final List<String> passos;
 
   const Receita({
     required this.id,
@@ -29,9 +23,6 @@ class Receita {
     required this.visibilidade,
     required this.foto,
     required this.dataCriacao,
-    this.media = 0, // NEW 2/3: the constructor entry
-    this.ingredientes = const [],
-    this.passos = const [],
   });
 
   factory Receita.fromJson(Map<String, dynamic> json) {
@@ -56,9 +47,6 @@ class Receita {
       dataCriacao: rawDate != null
           ? DateTime.tryParse(rawDate.toString()) ?? DateTime.now()
           : DateTime.now(),
-      media: double.tryParse((json['media'] ?? 0).toString()) ?? 0, // NEW 3/3: reads it from the JSON
-      ingredientes: const [],
-      passos: const [],
     );
   }
 }

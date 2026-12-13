@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../auth.dart';
 import '../Controllers/ingredients_controller.dart';
 import '../Controllers/shopping_list_controller.dart';
-import '../Models/ingredients_models.dart';
+import '../Models/ingredients_model.dart';
 import '../Models/shopping_list_model.dart';
 import '../widgets/dropdown_ingredient_card.dart';
 import '../widgets/shoppinglistcard.dart';
@@ -17,9 +18,9 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   final IngredientsController _ingredientsController = IngredientsController();
   final ShoppingListController _shoppingController = ShoppingListController();
 
-  final int tempUserId = 1;
   late final Future<List<Ingrediente>> _ingredientsFuture;
 
+  int? _userId;
   List<ShoppingItem> _shoppingItems = [];
   bool _isLoadingShopping = true;
 
@@ -27,12 +28,28 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   void initState() {
     super.initState();
     _ingredientsFuture = _ingredientsController.fetchAllIngredients();
-    _loadShoppingList(showLoader: true);
+    _initSession();
+  }
+
+  Future<void> _initSession() async {
+    final userId = await AuthService.getUserId();
+    if (!mounted) return;
+
+    _userId = userId;
+    if (userId == null) {
+      setState(() => _isLoadingShopping = false);
+      return;
+    }
+
+    await _loadShoppingList();
   }
 
   Future<void> _loadShoppingList({bool showLoader = false}) async {
+    final userId = _userId;
+    if (userId == null) return;
+
     if (showLoader) setState(() => _isLoadingShopping = true);
-    final items = await _shoppingController.fetchShoppingList(tempUserId);
+    final items = await _shoppingController.fetchShoppingList(userId);
     if (!mounted) return;
     setState(() {
       _shoppingItems = items;
@@ -41,8 +58,11 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   }
 
   Future<void> _addOrUpdateItem(int ingredientId, double quantity) async {
+    final userId = _userId;
+    if (userId == null) return;
+
     await _shoppingController.addOrUpdateItem(
-      userId: tempUserId,
+      userId: userId,
       ingredientId: ingredientId,
       quantity: quantity,
     );
@@ -53,6 +73,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     ShoppingItem item,
     double newQuantity,
   ) async {
+    if (_userId == null) return;
     final bool success;
 
     if (newQuantity <= 0) {
@@ -68,6 +89,9 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
   }
 
   Future<void> _clearList() async {
+    final userId = _userId;
+    if (userId == null || _shoppingItems.isEmpty) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -88,11 +112,12 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     if (confirmed != true) return;
 
     setState(() => _shoppingItems = []);
-    final success = await _shoppingController.clearList(tempUserId);
+    final success = await _shoppingController.clearList(userId);
     if (!success) await _loadShoppingList();
   }
 
   Future<void> _toggleCheck(ShoppingItem item, bool? value) async {
+    if (_userId == null) return;
     final newStatus = value ?? false;
     setState(() => item.isChecked = newStatus);
     final success = await _shoppingController.toggleItem(item.id, newStatus);
@@ -143,9 +168,10 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: _clearList,
+                    onPressed: _shoppingItems.isEmpty ? null : _clearList,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromRGBO(186, 238, 217, 1.0),
+                      backgroundColor:
+                          const Color.fromRGBO(186, 238, 217, 1.0),
                       foregroundColor: const Color(0xFF1B4D3E),
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
