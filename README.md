@@ -16,14 +16,14 @@ Clica num título para abrir o documento no GitHub.
 | Documento | Descrição |
 |---|---|
 | [Proposta inicial](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-proposta-v1.md) · [PDF](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-proposta-v1.pdf) | 1.ª entrega |
-| [Relatório final](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-relatorio-final.md) · [PDF](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-relatorio-final.pdf) | 3.ª entrega |
-| [Documentação REST](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-rest-api.md) | Endpoints da API |
-| [Dicionário e guia de dados](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-dicionario-dados.md) | Modelo ER e dados de exemplo |
-| [Documentação da Base de Dados (PDF)](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-documentacao-base-de-dados.pdf) | Relatório de Bases de Dados |
-| [Manual do utilizador](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-manual-utilizador.md) | Como usar a app |
+| [Relatório intermédio](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/Relatorio.md) · [PDF](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/Relatorio.pdf) | 2.ª entrega (inclui documentação REST) |
+| [Relatório final](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/g03-relatorio-final.md) | 3.ª entrega |
+| [Documentação da Base de Dados](https://github.com/Gui-KO4/Cookbook/blob/main/04_Documentacao_Tecnica/Relatorio-base-de-dados.md) | Modelo ER, dicionário e guia de dados |
+| [Pesquisa do utilizador (UX)](https://github.com/Gui-KO4/Cookbook/blob/main/Interfaces%20e%20usabilidade/UxResearch.md) · [PDF](https://github.com/Gui-KO4/Cookbook/blob/main/Interfaces%20e%20usabilidade/UxResearch.pdf) | Interfaces e Usabilidade |
+| [Relatório Fase 2 – Interfaces (PDF)](https://github.com/Gui-KO4/Cookbook/blob/main/06_Dados_de_Investigacao/RelatorioFase2Interfaces.pdf) | Interfaces e Usabilidade |
 | [Memória descritiva](https://github.com/Gui-KO4/Cookbook/blob/main/01_Memoria_Descritiva/memoria.md) | Processo e resultados do projeto |
 | [Metadados](https://github.com/Gui-KO4/Cookbook/blob/main/00_Identificacao/info.md) | Informação do projeto |
-| [Imagens](https://github.com/Gui-KO4/Cookbook/tree/main/02_Imagens) | Mockups, diagramas e Gantt |
+| [Imagens](https://github.com/Gui-KO4/Cookbook/tree/main/02_Imagens) | Mockups, modelo ER, Gantt |
 | [Código-fonte](https://github.com/Gui-KO4/Cookbook/tree/main/05_Artefactos/cookbook) | App Flutter, servidor Node.js e SQL |
 | [create.sql](https://github.com/Gui-KO4/Cookbook/blob/main/05_Artefactos/cookbook/database/create.sql) · [populate.sql](https://github.com/Gui-KO4/Cookbook/blob/main/05_Artefactos/cookbook/database/populate.sql) · [queries.sql](https://github.com/Gui-KO4/Cookbook/blob/main/05_Artefactos/cookbook/database/queries.sql) | Scripts da base de dados |
 
