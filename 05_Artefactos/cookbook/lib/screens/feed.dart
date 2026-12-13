@@ -3,6 +3,7 @@ import '/Models/recipes_model.dart';
 import '/widgets/recipe.dart';
 import '/controllers/recipes_controller.dart';
 import 'package:cookbook/widgets/searchfilters.dart';
+import 'package:cookbook/controllers/categories_controller.dart';
 
 class FeedScreen extends StatefulWidget {
   final Filtros filtros;
@@ -15,12 +16,21 @@ class FeedScreen extends StatefulWidget {
 class _FeedScreenState extends State<FeedScreen> {
   late Future<List<Receita>> _receitasFuture;
   late Future<int> _newRecipesCountFuture;
+  Map<int, Set<int>> ligacoes = {};
 
   @override
   void initState() {
     super.initState();
     _receitasFuture = ReceitaService.fetchReceitas();
     _newRecipesCountFuture = ReceitaService.fetchNewRecipesCount();
+    carregarLigacoes();
+  }
+  Future<void> carregarLigacoes() async {
+    final dados = await CategoriesController.fetchLigacoes();
+    if (!mounted) return;
+    setState(() {
+      ligacoes = dados;
+    });
   }
 
   @override
@@ -136,8 +146,14 @@ class _FeedScreenState extends State<FeedScreen> {
                     f.dificuldade == null || r.dificuldade == f.dificuldade;
                 final combinaTempo =
                     f.tempoMax == null || tempoTotal <= f.tempoMax!;
+                final combinaCategoria = f.categorias.isEmpty ||
+                    (ligacoes[r.id] ?? <int>{})
+                        .any((c) => f.categorias.contains(c));
 
-                return combinaTitulo && combinaDificuldade && combinaTempo;
+                return combinaTitulo &&
+                    combinaDificuldade &&
+                    combinaTempo &&
+                    combinaCategoria;
               }).toList();
 
               if (filtradas.isEmpty) {

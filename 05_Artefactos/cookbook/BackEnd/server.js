@@ -22,7 +22,9 @@ const favoritesRoutes = require('./routes/favorites_routes');
 const stepsRoutes = require('./routes/steps_routes');
 const ratingsRoutes = require('./routes/ratings_routes');
 const recipeIngredientsRoutes = require('./routes/recipe_ingredients_routes');
+const categoryRoutes = require('./routes/category_routes');
 
+app.use('/api/categories', categoryRoutes);
 app.use('/api/ingredients', ingredientRoutes);
 app.use('/api/shopping-list', shoppingRoutes);
 app.use('/api/recipes', recipeRoutes);
