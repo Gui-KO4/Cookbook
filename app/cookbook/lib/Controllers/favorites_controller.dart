@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../auth.dart';
 import '../Models/favorites_model.dart';
+import '../Models/recipes_model.dart';
 
 class FavoritesController {
   static String get baseUrl {
@@ -31,6 +32,44 @@ class FavoritesController {
     } catch (e) {
       throw Exception('Falha ao ligar ao servidor: $e');
     }
+  }
+
+  static Future<List<Favorite>> fetchFavoritesByUserWithRating(
+    int userId,
+  ) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/with-rating/$userId'),
+        headers: await AuthService.getAuthHeaders(),
+      );
+
+      if (response.statusCode == 200) {
+        final List<dynamic> body = jsonDecode(response.body);
+        return body
+            .map(
+              (item) => Favorite.fromJson(
+                item as Map<String, dynamic>,
+                userId: userId,
+              ),
+            )
+            .toList();
+      } else {
+        throw Exception('Erro ao carregar favoritos: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Falha ao ligar ao servidor: $e');
+    }
+  }
+
+  static Future<List<Receita>> fetchSavedRecipes(int userId) async {
+    final favorites = await fetchFavoritesByUserWithRating(userId);
+    final List<Receita> recipes = [];
+    for (final fav in favorites) {
+      if (fav.receita != null) {
+        recipes.add(fav.receita!);
+      }
+    }
+    return recipes;
   }
 
   static Future<bool> isFavorite(int userId, int recipeId) async {

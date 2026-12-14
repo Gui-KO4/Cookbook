@@ -29,10 +29,9 @@ class Recipe {
         return recipes[0] || null;
     }
 
-    static async getAllPublicWithUsername(){
+    static async getAllPublicWithUsername() {
         const [recipes] = await pool.query("SELECT * FROM vw_receitas_com_autor WHERE rec_visibilidade = 'Publico'");
         return recipes;
-
     }
 
     static async create({
@@ -88,6 +87,23 @@ class Recipe {
     static async delete(recipeId) {
         const [result] = await pool.query('DELETE FROM Receitas WHERE rec_id_receita = ?', [recipeId]);
         return result.affectedRows > 0;
+    }
+
+    static async getAllByUserWithRating(userId) {
+        const [recipes] = await pool.query(
+            `SELECT r.*,
+                COALESCE(
+                    (SELECT ROUND(AVG(a.ava_classificacao), 1)
+                     FROM Avaliacoes a
+                     WHERE a.ava_id_receita = r.rec_id_receita),
+                    0
+                ) AS media
+             FROM vw_receitas_com_autor r
+             WHERE r.rec_id_autor = ?
+             ORDER BY r.rec_data_criacao DESC`,
+            [userId]
+        );
+        return recipes;
     }
 }
 

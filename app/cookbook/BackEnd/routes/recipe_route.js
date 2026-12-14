@@ -59,6 +59,27 @@ router.get('/new/count', async (req, res) => {
     }
 });
 
+// Get all recipes by user ID with average rating
+router.get('/user/:userId/with-rating', async (req, res) => {
+    const userId = req.params.userId;
+    if (isNaN(userId)) {
+        return res.status(400).json({ msg: 'Invalid user ID' });
+    }
+
+    try {
+        let recipes = await Recipe.getAllByUserWithRating(userId);
+        if (Number(userId) !== req.user.userId && !req.user.isAdmin) {
+            recipes = recipes.filter((r) => r.rec_visibilidade === 'Publico');
+        }
+        if (recipes.length === 0) {
+            return res.status(404).json({ msg: 'No recipes found for this user' });
+        }
+        res.json(recipes);
+    } catch (err) {
+        res.status(500).json({ msg: 'Failed to get user recipes with rating', error: err.message });
+    }
+});
+
 // Get all recipes by user ID (only public recipes if viewing another user)
 router.get('/user/:userId', async (req, res) => {
     const userId = req.params.userId;

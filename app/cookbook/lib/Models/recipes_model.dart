@@ -10,6 +10,7 @@ class Receita {
   final String visibilidade;
   final String foto;
   final DateTime dataCriacao;
+  final double media;
 
   const Receita({
     required this.id,
@@ -23,12 +24,17 @@ class Receita {
     required this.visibilidade,
     required this.foto,
     required this.dataCriacao,
+    this.media = 0.0,
   });
 
   factory Receita.fromJson(Map<String, dynamic> json) {
     final rawDate = json['rec_data_criacao'] ?? json['data_criacao'];
     final rawAuthor =
         json['uti_username'] ?? json['username'] ?? json['uti_nome'];
+    final rawMedia = json['media'];
+    final parsedMedia = rawMedia is num
+        ? rawMedia.toDouble()
+        : double.tryParse(rawMedia?.toString() ?? '') ?? 0.0;
 
     return Receita(
       id: json['rec_id_receita'] ?? json['id_receita'] ?? json['id'] ?? 0,
@@ -47,6 +53,7 @@ class Receita {
       dataCriacao: rawDate != null
           ? DateTime.tryParse(rawDate.toString()) ?? DateTime.now()
           : DateTime.now(),
+      media: parsedMedia,
     );
   }
 }

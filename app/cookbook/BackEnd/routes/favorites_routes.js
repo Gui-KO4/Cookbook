@@ -9,6 +9,24 @@ router.get('/', (req, res) => {
     res.status(400).json({ msg: 'User ID is required' });
 });
 
+// Favorites by user, including average rating
+router.get('/with-rating/:userId', async (req, res) => {
+    const { userId } = req.params;
+    if (isNaN(userId)) {
+        return res.status(400).json({ msg: 'Invalid user ID' });
+    }
+    if (Number(userId) !== req.user.userId && !req.user.isAdmin) {
+        return res.status(403).json({ msg: 'Sem permissão' });
+    }
+
+    try {
+        const favorites = await Favorite.getByUserWithRating(Number(userId));
+        res.json(favorites);
+    } catch (err) {
+        res.status(500).json({ msg: 'Failed to get favorites', error: err.message });
+    }
+});
+
 // Get all favorite recipes for a user
 router.get('/:userId', async (req, res) => {
     const { userId } = req.params;
